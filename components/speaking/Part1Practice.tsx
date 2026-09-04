@@ -109,7 +109,7 @@ export function Part1Practice({ topic, onBack }: Props) {
           </button>
         </div>
 
-        {/* Batch grader — always visible, shows answered count */}
+        {/* Grades every answered question in one request; hidden until there is something to grade */}
         {filledCount > 0 && (
           <SpeakingPartGrader part={1} qaPairs={qaPairs} />
         )}
