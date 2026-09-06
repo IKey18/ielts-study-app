@@ -57,6 +57,7 @@ npm run dev
 | `AUTH_SECRET` | 本番のみ | Auth.js のセッション署名。`npx auth secret` で生成 |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | 本番のみ | Google OAuth クライアント |
 | `ALLOWED_EMAILS` | 本番のみ | AI 採点を許可する Google アカウント（カンマ区切り）。空なら誰も使えない |
+| `AUTH_URL` | 本番のみ | 正規オリジン（例 `https://your-app.vercel.app`）。デプロイ個別 URL 経由でも redirect_uri を固定する |
 
 ### 品質チェック
 
@@ -152,6 +153,15 @@ Hobby プラン（無料・非商用）で動く。採点ルートは `maxDurati
    ALLOWED_EMAILS      = you@gmail.com
    ```
 3. Deploy → `https://<your-app>.vercel.app`
+4. **`AUTH_URL` を Production に追加**して再デプロイ
+   ```
+   AUTH_URL = https://<your-app>.vercel.app
+   ```
+   Vercel は本番エイリアスとは別に、デプロイごとの固有ホスト名
+   （`<project>-<hash>-<team>.vercel.app`）でも同じアプリを配信する。
+   そちらを開いたままログインすると Google に未登録の redirect_uri が飛び、
+   `redirect_uri_mismatch` で弾かれる。`AUTH_URL` を入れておくと
+   どのホスト名から来ても callback が正規オリジンに固定される。
 
 公開後の挙動：
 - 誰でも練習問題・単語 SRS・録音・モデル解答は使える
