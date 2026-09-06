@@ -52,7 +52,10 @@ export function Dashboard({ cards, user, onStartVocab, bandScore, skillScores, w
     <div className="min-h-screen bg-bg pb-6">
       {/* Header */}
       <div className="px-5 pt-8 pb-6">
-        <p className="text-[12px] font-jp text-ink-faint mb-1">{greeting}、{user.name || 'さん'}</p>
+        <p className="text-[12px] font-jp text-ink-faint mb-1">
+          {/* No name set yet: greet without a dangling "、さん". */}
+          {user.name ? `${greeting}、${user.name}さん` : greeting}
+        </p>
         <h1 className="text-2xl font-ui font-bold text-ink">今日の学習</h1>
       </div>
 

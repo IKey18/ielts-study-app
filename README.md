@@ -1,7 +1,54 @@
 # IELTS Study App
 
-自分の IELTS スコアアップのために作った、4技能統合の自己学習アプリです。
-英語学習 → 学習アプリ開発 という流れで作りました。
+IELTS の4技能（Reading / Listening / Writing / Speaking）と単語 SRS を1つにまとめた学習アプリ。
+**自分が IELTS 7.5 を取るために作って、毎日使っています。**
+
+Writing と Speaking は Claude API が採点し、学習データは Google アカウントに紐づいて
+PC とスマホの間で同期されます。
+
+🔗 **https://ielts-app-chi.vercel.app**
+
+> 練習問題・単語 SRS・録音・モデル解答は誰でも使えます。
+> AI 採点だけは許可リスト制です（自分の API クレジットで動いているため）。
+
+---
+
+## 画面
+
+### Writing — Claude による採点
+
+4基準のバンドスコア、最重要課題、誤りの指摘（原文 → 修正 → 日本語解説）、語彙の言い換え提案、構成講評まで返します。
+
+![AI採点](docs/screenshots/04-writing-feedback.png)
+
+### ダッシュボードと単語 SRS
+
+| 今日やることが1画面に集約 | Anki モードの4段階採点 |
+|---|---|
+| ![ダッシュボード](docs/screenshots/01-dashboard.png) | ![フラッシュカード](docs/screenshots/05-flashcard.png) |
+
+| バンドスコアの推移 | 2,883語を状態別に管理 |
+|---|---|
+| ![統計](docs/screenshots/03-stats.png) | ![単語リスト](docs/screenshots/02-vocabulary.png) |
+
+### スマホ（PWA・ダークモード）
+
+ホーム画面に追加するとアプリとして起動します。同じアカウントでログインすれば PC と同じデータです。
+
+<img src="docs/screenshots/06-mobile-dark.png" width="320" alt="スマホ表示">
+
+---
+
+## なぜ作ったか
+
+IELTS の勉強を始めたとき、単語アプリ・問題集・添削サービス・スピーキング練習が全部バラバラで、
+**「今日何をやるべきか」が毎回わからなくなる**のが一番のストレスでした。
+
+市販アプリは4技能のどれかに特化していて、横断的な進捗が見えない。
+添削は1回1,000円以上かかるので気軽に回数を打てない。
+
+なので「毎日開く1画面」に全部を寄せました。実際に自分の学習ツールとして使っているので、
+使いにくい所は自分が困り、そのまま直っていきます。
 
 ---
 
@@ -9,45 +56,141 @@
 
 | 機能 | 詳細 |
 |------|------|
-| **単語 SRS** | 2,800語超の Academic / C1 / C2 語彙を Modified SM-2（Anki方式）で管理。シンプル/Ankiモード切替可 |
+| **単語 SRS** | 2,883語（Academic / C1 / C2）を Modified SM-2 で管理。Simple（○×）と Anki（4段階）を切替 |
 | **Reading** | 8パッセージ + フルテスト3本（60分タイマー）。True/False/NG・見出し選択・多択・空欄補充 |
-| **Listening** | 8セクション + フルテスト2本（40分タイマー）。フォーム記入・多択・ノート記入 + Web Speech API TTS |
-| **Writing** | Task 1 / Task 2 練習 + フルテスト3本（60分）+ **Claude API による AI 採点**（4基準・誤り指摘・語彙提案） |
-| **Speaking** | Part 1 / 2 / 3 練習 + モデル解答 TTS 再生 + **Claude API による AI 採点** |
-| **Dashboard** | 連続日数・予測 Overall バンドスコア・習得済み語数・週次グラフ |
-| **Stats** | 技能別バンド推移・Overall推定・語彙進捗・14日間学習量 |
+| **Listening** | 8セクション + フルテスト2本（40分）。Web Speech API で読み上げ、**話者ごとに声・ピッチ・速度を変える** |
+| **Writing** | Task 1 / 2 練習 + フルテスト3本 + **Claude による AI 採点**（4基準・誤り指摘・語彙提案・構成講評） |
+| **Speaking** | Part 1 / 2 / 3 + **音声録音とライブ転写**（Web Speech API、追加コスト0円）+ AI 採点 |
+| **端末間同期** | ログインすれば PC とスマホで同じデータ。競合はサーバー側でマージ |
+| **Dashboard / Stats** | 連続日数・予測 Overall バンド・技能別スコア推移・14日間の学習量 |
+| **PWA** | ホーム画面に追加でアプリとして起動。ダークモード対応 |
+
+---
+
+## アーキテクチャ
+
+```mermaid
+flowchart LR
+  subgraph browser["ブラウザ"]
+    UI["画面<br/>Dashboard / 4技能 / SRS"]
+    LS[("localStorage<br/>購読可能ストア")]
+    UI <--> LS
+  end
+
+  subgraph vercel["Next.js on Vercel"]
+    AUTH["/api/auth<br/>Auth.js v5"]
+    GRADE["/api/writing/grade<br/>/api/speaking/grade"]
+    SYNC["/api/sync"]
+  end
+
+  CLAUDE["Claude API<br/>Sonnet 5"]
+  NEON[("Neon Postgres<br/>sync_state")]
+  GOOGLE["Google OAuth"]
+
+  UI -->|"採点したい"| GRADE
+  LS -->|"3秒デバウンス"| SYNC
+  UI --> AUTH
+  AUTH <--> GOOGLE
+  GRADE -->|"許可リストを通過した場合のみ"| CLAUDE
+  SYNC <--> NEON
+  SYNC -->|"マージ結果を返す"| LS
+```
+
+サーバーは**採点・認証・同期の3つだけ**で、画面の状態は持ちません。
+問題データは静的ファイルなので、DB が落ちても学習そのものは止まりません。
+
+---
+
+## 設計で考えたこと
+
+### 他人に自分の API クレジットを使わせない
+
+公開すると誰でも AI 採点を叩けてしまい、請求は自分に来ます。
+かといって全機能をログイン必須にすると、**自分が毎日使うときの導線が重くなる**。
+
+- サインインは誰でも可。**AI 採点だけ** `ALLOWED_EMAILS` で制限
+- 弾かれた人には「オーナー限定です。練習機能はすべて使えます」と表示（アクセス拒否画面にしない）
+- ローカルは `AUTH_SECRET` 未設定なら認証をスキップ。**自分の学習はゼロ設定で続く**
+- 本番は `NODE_ENV=production` で必ず有効。設定を間違えても**閉じる側に倒れる**
+
+401 / 403 / 空リスト / dev バイパス / 本番では絶対バイパスしないことを単体テストで固定しています。
+
+### 採点 JSON のパースをやめた
+
+以前は「JSON で返して」とプロンプトで頼み、正規表現で抜き出していました。
+モデルが前置きを書くと壊れます。
+
+今は **structured output**（Zod スキーマ + `messages.parse()`）でサーバー側が形を保証するので、
+パース失敗という failure mode が原理的に消えました。
+`stop_reason` が `refusal` / `max_tokens` の場合も区別して 502 を返します。
+
+### 端末間同期は「上書き」ではなく「マージ」
+
+素直に実装すると、後から同期した端末が勝ってもう片方の学習が消えます。
+そこで**根拠を持つデータは根拠で、持たないものだけ時計で**決めました。
+
+| データ | 判定 |
+|---|---|
+| 単語カード | 単語ごとに「より進んでいる方」 |
+| テスト結果 | 多重集合の union |
+| AI 採点履歴 | entry id で union |
+| 連続日数・学習語数 | 大きい方 |
+| 設定（目標バンド等） | 最後に編集した端末 |
+
+肝は **`reps + lapses` が単調増加すること**に気づいた点です。SRS は「もう一回」でも
+`lapses` が増えるので、この和は決して減らない。**タイムスタンプ列を足さずにバージョン番号が手に入り、
+2端末の時計が合っている必要もなくなりました。**
+
+同期キーは `id` ではなく **単語そのもの**です。`id` は静的語彙ファイル内の位置から採番しているため、
+単語を1つ追加しただけで全員の進捗が別の単語にずれてしまいます。
+
+送るのは**学習済みカードだけ**。残り約2,800語は静的ファイルにある情報しか持たないので、
+1MB のアップロードが数KBになります。テーマと CBT モードは端末ごとの設定なので同期しません。
+
+マージ関数は純粋関数に切り出してテストしています。特に効いたのは次の2つで、
+分散同期で最初に壊れるのがここだからです。
+
+- **どちらの端末が先にアップロードしても結果が同じ**（可換性）
+- **マージ済みをもう一度マージしても変わらない**（冪等性）
+
+### localStorage を React の外部ストアとして扱う
+
+`useState` + `useEffect` で読み書きすると、SSR とのズレ・タブ間の不整合・
+更新の取りこぼしが起きます。`useSyncExternalStore` に寄せて解決しました。
+
+- 参照が安定したスナップショット（毎レンダー新オブジェクトを返すと無限ループになる）
+- `storage` イベントで**他タブの変更も購読**
+- サーバースナップショットを別に持つので、SSR と初回クライアントレンダーが一致
+
+同期機能もこの購読チャネルに乗っているだけなので、**各画面は同期の存在を知りません。**
 
 ---
 
 ## 技術スタック
 
-- **Next.js 16** (App Router) + TypeScript
-- **Tailwind CSS v4**（`@theme {}` によるCSS-firstトークン管理）
-- **React 19**
-- **Claude API**（`@anthropic-ai/sdk`）— Writing / Speaking の AI 採点
-  - モデル: **Claude Sonnet 5**（adaptive thinking, `effort: medium`）
-  - **structured output**（Zod スキーマ）で採点 JSON の形をサーバー側で保証 — regex 抽出なし
-- **Auth.js v5**（Google ログイン）— AI 採点は `ALLOWED_EMAILS` のアカウントのみ（オーナーの API クレジット保護）
-- **PWA** — `manifest.webmanifest` + アイコン。スマホの「ホーム画面に追加」でアプリとして起動
-- **Web Speech API** — Listening 音声再生（話者ごとに声を変えて再生）/ Speaking 録音 + ライブ転写
-- **localStorage** — `useSyncExternalStore` ベースの購読可能ストア。他タブの変更も即反映
-- **SRS アルゴリズム** — Modified SM-2（ease factor / interval / lapse管理）
-- **Vitest** — 採点判定・SRS・スコア計算・認証ゲートの単体テスト（`npm run verify` で typecheck + lint + test）
+| レイヤー | 選定 |
+|---|---|
+| Framework | **Next.js 16**（App Router / Turbopack）+ **React 19** + TypeScript strict |
+| UI | **Tailwind CSS v4**（`@theme {}` の CSS-first トークン）、ダークモード対応 |
+| AI | **Claude Sonnet 5** — adaptive thinking, `effort: medium`, **structured output**（Zod） |
+| 認証 | **Auth.js v5**（Google）+ 許可リストによる採点ゲート |
+| DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
+| 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
+| 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
+| テスト | **Vitest** — 137件 |
+| Hosting | **Vercel**（Hobby） |
 
 ---
 
 ## ローカル起動
 
 ```bash
-git clone <repo>
-cd ielts-app
 npm install
 cp .env.local.example .env.local   # ANTHROPIC_API_KEY だけ設定すれば動く
-npm run dev
-# → http://localhost:3000
+npm run dev                        # → http://localhost:3000
 ```
 
-ローカルでは **`AUTH_SECRET` を設定しなければ認証はスキップ**され、ログインなしで AI 採点まで使える（自分の学習用途）。本番では `NODE_ENV=production` のため必ず認証が有効になる。
+ローカルでは **`AUTH_SECRET` を設定しなければ認証はスキップ**され、ログインなしで AI 採点まで使えます。
 
 ### 環境変数
 
@@ -57,14 +200,15 @@ npm run dev
 | `AUTH_SECRET` | 本番のみ | Auth.js のセッション署名。`npx auth secret` で生成 |
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | 本番のみ | Google OAuth クライアント |
 | `ALLOWED_EMAILS` | 本番のみ | AI 採点を許可する Google アカウント（カンマ区切り）。空なら誰も使えない |
-| `AUTH_URL` | 本番のみ | 正規オリジン（例 `https://your-app.vercel.app`）。デプロイ個別 URL 経由でも redirect_uri を固定する |
-| `DATABASE_URL` | 任意 | 端末間同期用の Postgres。未設定なら同期機能だけが無効になり、他は従来どおり動く |
+| `AUTH_URL` | 本番のみ | 正規オリジン。デプロイ個別 URL 経由でも redirect_uri を固定する |
+| `DATABASE_URL` | 任意 | 端末間同期用の Postgres。未設定なら同期だけが無効になり、他は従来どおり動く |
 
-### 品質チェック
+### 開発コマンド
 
 ```bash
-npm run verify   # tsc --noEmit → eslint → vitest
+npm run verify              # tsc --noEmit → eslint → vitest（137件）
 npm run test:coverage
+node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 ```
 
 ---
@@ -73,79 +217,57 @@ npm run test:coverage
 
 ```
 ielts-app/
-├── app/                    # Next.js App Router
-│   ├── layout.tsx          # AppShell（サイドバー + モバイルBottomNav）
-│   ├── dashboard/          # ダッシュボード
-│   ├── vocabulary/         # 単語SRS（フラッシュカード / 単語リスト）
-│   ├── reading/            # リーディング演習 + フルテスト
-│   ├── listening/          # リスニング演習 + フルテスト
-│   ├── writing/            # Writing 練習 + フルテスト + 履歴
-│   ├── speaking/           # Speaking Part 1-3 + フレーズ集
-│   ├── stats/              # 技能別スコア・進捗
-│   ├── settings/           # ユーザー設定・リセット
+├── app/
+│   ├── layout.tsx              # SessionProvider → SyncProvider → AppShell
+│   ├── dashboard/ vocabulary/ reading/ listening/
+│   ├── writing/ speaking/ stats/ settings/
 │   └── api/
-│       ├── writing/grade/  # POST /api/writing/grade — AI採点 (stream)
-│       └── speaking/grade/ # POST /api/speaking/grade — AI採点 (stream)
+│       ├── auth/[...nextauth]/ # Auth.js
+│       ├── writing/grade/      # POST — Claude 採点（structured output）
+│       ├── speaking/grade/     # POST — 同上
+│       └── sync/               # GET/POST — 端末間同期（マージして返す）
 ├── components/
-│   ├── layout/             # AppShell, サイドバー, BottomNav
-│   ├── ui/                 # Btn, Card, Chip, ProgressBar, Toggle, ...
-│   ├── vocabulary/         # FlashcardSession, WordList, WordDetail
-│   ├── reading/            # ReadingHome, ReadingSession, FullTestSession, ...
-│   ├── listening/          # ListeningHome, ListeningSession, ListeningFullTest, ...
-│   ├── writing/            # WritingPractice, WritingFullTest, WritingFeedbackPanel, ...
-│   ├── speaking/           # Part1/2/3Practice, SpeakingAIFeedback, ...
-│   └── dashboard/          # Dashboard
-├── data/
-│   ├── vocabulary-data.json # 2,800語超の生データ
-│   ├── vocabulary.ts        # 型付きエクスポート
-│   ├── reading.ts           # 8パッセージ + 3テストセット
-│   ├── listening.ts         # 8セクション + 2テストセット
-│   ├── writing.ts           # T1×3 + T2×3 + 3テストセット
-│   └── speaking.ts          # Part 1/2/3 + フレーズ集
+│   ├── layout/ ui/             # AppShell, BottomNav / Btn, Card, Chip, ...
+│   ├── vocabulary/ reading/ listening/ writing/ speaking/ dashboard/
+│   ├── auth/                   # AuthStatus
+│   └── sync/                   # SyncProvider, SyncCard
 ├── hooks/
-│   ├── useVocabStore.ts    # SRS状態管理 + localStorage同期
-│   ├── useTimer.ts         # カウントダウンタイマー
-│   ├── useCBTMode.ts       # CBT 配色切替
-│   └── useAudio.ts         # Web Speech API TTS
+│   ├── useVocabStore.ts        # SRS 状態 + localStorage
+│   ├── useSync.ts              # 同期ループ（デバウンス・再入防止・タブ復帰）
+│   ├── useLocalStorage.ts      # useSyncExternalStore ラッパ
+│   ├── useCountdown.ts         # タイマー各種
+│   ├── useAudio.ts             # TTS（話者ごとに声を変える）
+│   ├── useRecorder.ts / useSpeechRecognition.ts   # 録音・ライブ転写
+│   └── useDarkMode.ts / useCBTMode.ts / useLatest.ts
 ├── lib/
-│   ├── srs.ts              # schedule(), buildQueue(), predictBand()
-│   ├── checkAnswer.ts      # 答え合わせロジック（slash区切り・prefix対応）
-│   ├── scoring.ts          # estimateBand(), fmt(), wc(), todayStr()
-│   ├── skillScores.ts      # 技能別スコア履歴
-│   ├── writingHistory.ts   # Writing 履歴
-│   ├── speakingHistory.ts  # Speaking 履歴
-│   └── storage.ts          # localStorage ラッパ
-└── types/
-    └── index.ts            # 全型定義
+│   ├── grading.ts              # Claude 採点の集約（Zod スキーマ）
+│   ├── srs.ts                  # schedule(), buildQueue(), predictBand()
+│   ├── checkAnswer.ts          # 答え合わせ（slash 区切り・語境界 prefix）
+│   ├── scoring.ts skillScores.ts writingHistory.ts speakingHistory.ts
+│   ├── storage.ts              # 購読可能な localStorage ストア
+│   ├── authGate.ts allowlist.ts apiGuard.ts       # 採点ゲート・同一オリジン制限
+│   └── sync/
+│       ├── merge.ts            # マージ規則（純粋関数・テスト済み）
+│       ├── validate.ts         # 受信スナップショットの形検査
+│       ├── local.ts            # localStorage ⇄ スナップショット
+│       ├── store.ts            # Neon 読み書き
+│       └── types.ts
+├── data/                       # 語彙2,883語 + Reading/Listening/Writing/Speaking 問題
+├── scripts/
+│   ├── screenshots.mjs         # README 用スクショ生成（Playwright）
+│   └── make-icons.mjs          # PWA アイコン生成（依存ライブラリなし）
+└── types/index.ts
 ```
-
----
-
-## デザインシステム
-
-Tailwind v4 の `@theme {}` でデザイントークンを一元管理。
-
-| トークン | 値 |
-|---------|-----|
-| `bg` | `#F7F6F2`（ウォームベージュ） |
-| `surface` | `#FFFFFF` |
-| `ink` | `#1A1916` |
-| `success` / `danger` | `#3F6B4E` / `#9A3A2E` |
-| CBT ヘッダー | `#003B5C`（テストモード時のみ） |
-
-フォント: Inter + IBM Plex Sans JP + JetBrains Mono（いずれも `next/font/google`）
-
-ダークモード対応（`.dark` クラス based）。
 
 ---
 
 ## Vercel デプロイ
 
-Hobby プラン（無料・非商用）で動く。採点ルートは `maxDuration = 60` を宣言済み。
+Hobby プラン（無料・非商用）で動きます。採点ルートは `maxDuration = 60` を宣言済み。
 
-1. **Google OAuth クライアントを作る** — [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → 認証情報 → OAuth クライアント ID（ウェブアプリケーション）
+1. **Google OAuth クライアントを作る** — [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth クライアント ID（ウェブアプリケーション）
    - 承認済みリダイレクト URI: `https://<your-app>.vercel.app/api/auth/callback/google`
-2. **Vercel にインポート**して、Environment Variables に以下を設定
+2. **Vercel にインポート**して Environment Variables を設定
    ```
    ANTHROPIC_API_KEY   = sk-ant-...
    AUTH_SECRET         = （npx auth secret の出力）
@@ -159,16 +281,31 @@ Hobby プラン（無料・非商用）で動く。採点ルートは `maxDurati
    AUTH_URL = https://<your-app>.vercel.app
    ```
    Vercel は本番エイリアスとは別に、デプロイごとの固有ホスト名
-   （`<project>-<hash>-<team>.vercel.app`）でも同じアプリを配信する。
+   （`<project>-<hash>-<team>.vercel.app`）でも同じアプリを配信します。
    そちらを開いたままログインすると Google に未登録の redirect_uri が飛び、
-   `redirect_uri_mismatch` で弾かれる。`AUTH_URL` を入れておくと
-   どのホスト名から来ても callback が正規オリジンに固定される。
+   `redirect_uri_mismatch` で弾かれます。`AUTH_URL` を入れると
+   どのホスト名から来ても callback が正規オリジンに固定されます。
+5. **端末間同期（任意）** — Storage タブ → Create Database → **Neon (Postgres)** の Free
+   → プロジェクトに接続すると `DATABASE_URL` が自動で入る。**再デプロイで有効になります**
+   （環境変数を足しただけでは既存の関数に渡りません）。
+   テーブルは初回アクセス時に `create table if not exists` で作られるので、マイグレーション操作は不要です。
 
-5. **端末間同期を有効にする（任意）** — Storage タブ → Create Database → **Neon (Postgres)** の Free プラン
-   → プロジェクトに接続すると `DATABASE_URL` が自動で入る。再デプロイで有効になる。
+---
 
-公開後の挙動：
-- 誰でも練習問題・単語 SRS・録音・モデル解答は使える
-- 「AI採点」を押すとログインを求められ、`ALLOWED_EMAILS` 以外のアカウントには「オーナー限定」と表示される
-- スマホなら「ホーム画面に追加」でアプリとして起動できる
-- `DATABASE_URL` があれば、ログインした端末どうしで学習データが同期される（AI採点とは別で、こちらは誰でも使える）
+## 現状と、これから
+
+作り切って終わりではなく、自分の受験までは使い続けながら直していく予定です。
+
+- [x] 4技能 + 単語 SRS
+- [x] Claude による Writing / Speaking 採点
+- [x] 認証ゲート（自分の API クレジット保護）
+- [x] PWA / ダークモード
+- [x] 端末間データ同期
+- [ ] 弱点分析（「TFNG が苦手」などをデータから検出する）
+- [ ] E2E テスト（Playwright — スクショ生成で導入済み）
+
+---
+
+## ライセンス / 素材について
+
+個人の学習用プロジェクトです。
