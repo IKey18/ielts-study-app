@@ -4,18 +4,28 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
-# Commits
+# Deploying
 
-Do not add a `Co-Authored-By:` trailer to commits in this repository.
+Commits in this repository must be authored as
+`213277443+IKey18@users.noreply.github.com` (set as the repo-local `user.email`).
 
-This project deploys from GitHub to Vercel on the **Hobby** plan, which does not
-support collaborators. Vercel treats a commit's co-authors as authors for its
-permission check, so a trailer naming an identity outside the account blocks the
-deployment:
+Vercel resolves a commit's author through GitHub before deciding who may deploy.
+The owner's `the owner's personal address` belongs to a *different* GitHub account -- it
+cannot even be added to `IKey18` ("email is already in use") -- so commits authored
+with it are attributed to someone else, and the Hobby plan, which has no
+collaborators, blocks the deployment:
 
 > The deployment was blocked because the commit author doesn't have permission to
 > create deployments for this project. Hobby teams do not support collaboration.
 
-The commit's own author is already correct (`the owner's personal address`); it is only
-the trailer that trips the check. Recovering from a blocked push means redeploying
-by hand from the dashboard, so keep the trailer out in the first place.
+The GitHub noreply address is always attributed to `IKey18` and keeps the real
+address out of the history, so it is the author to use.
+
+A `Co-Authored-By:` trailer is **not** involved. `3edfa2b` carried one and deployed;
+`b576615` carried none and was blocked. Do not drop the trailer hoping to fix a
+blocked deployment.
+
+If a deployment is blocked anyway, ship outside the git integration --
+`npx vercel --prod`, or redeploy an already-**Ready** deployment from the dashboard
+(redeploying a Blocked one is blocked again). Both apply the latest project
+settings, so env-var changes take effect either way.
