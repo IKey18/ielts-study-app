@@ -63,7 +63,6 @@ interface UndoEntry {
 export function useVocabStore() {
   const [cards, setCards] = useState<VocabCard[]>([]);
   const [user, setUser]   = useState<UserProfile>(DEFAULT_USER);
-  const [dark, setDark]   = useState(false);
   const [ready, setReady] = useState(false);
   const undoStack = useRef<UndoEntry[]>([]);
   const cardsRef  = useLatest(cards);
@@ -76,21 +75,13 @@ export function useVocabStore() {
     import('@/data/vocabulary').then(({ RAW_VOCAB }) => {
       if (cancelled) return;
       const savedUser = LS.get<UserProfile>(KEYS.user, DEFAULT_USER);
-      const savedDark = LS.get<boolean>(KEYS.theme, false);
       const initedCards = initCards(RAW_VOCAB);
       setUser(savedUser);
       setCards(initedCards);
-      setDark(savedDark);
       setReady(true);
     });
     return () => { cancelled = true; };
   }, []);
-
-  // Sync dark class on html element
-  useEffect(() => {
-    document.documentElement.classList.toggle('dark', dark);
-    LS.set(KEYS.theme, dark);
-  }, [dark]);
 
   const saveCards = useCallback((next: VocabCard[]) => {
     setCards(next);
@@ -179,7 +170,7 @@ export function useVocabStore() {
   const bandScore = useCallback(() =>
     predictBand(cards, user.recentAccuracy, user.streak), [cards, user]);
 
-  return { cards, user, dark, ready, saveCards, saveUser, setDark, gradeCard, undoLastGrade, queue, bandScore };
+  return { cards, user, ready, saveCards, saveUser, gradeCard, undoLastGrade, queue, bandScore };
 }
 
 function isYesterday(dateStr: string): boolean {

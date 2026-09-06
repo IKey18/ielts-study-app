@@ -91,7 +91,8 @@ export const LS = {
 };
 
 export const KEYS = {
-  theme:           'ielts_theme',
+  // The theme lives under the bare 'theme' key, read directly by useDarkMode and
+  // by the no-flash script in the document head; it deliberately has no entry here.
   onboarded:       'ielts_onboarded',
   user:            'ielts_user',
   cards:           'ielts_cards',
