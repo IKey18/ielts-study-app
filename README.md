@@ -58,6 +58,7 @@ npm run dev
 | `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` | 本番のみ | Google OAuth クライアント |
 | `ALLOWED_EMAILS` | 本番のみ | AI 採点を許可する Google アカウント（カンマ区切り）。空なら誰も使えない |
 | `AUTH_URL` | 本番のみ | 正規オリジン（例 `https://your-app.vercel.app`）。デプロイ個別 URL 経由でも redirect_uri を固定する |
+| `DATABASE_URL` | 任意 | 端末間同期用の Postgres。未設定なら同期機能だけが無効になり、他は従来どおり動く |
 
 ### 品質チェック
 
@@ -163,7 +164,11 @@ Hobby プラン（無料・非商用）で動く。採点ルートは `maxDurati
    `redirect_uri_mismatch` で弾かれる。`AUTH_URL` を入れておくと
    どのホスト名から来ても callback が正規オリジンに固定される。
 
+5. **端末間同期を有効にする（任意）** — Storage タブ → Create Database → **Neon (Postgres)** の Free プラン
+   → プロジェクトに接続すると `DATABASE_URL` が自動で入る。再デプロイで有効になる。
+
 公開後の挙動：
 - 誰でも練習問題・単語 SRS・録音・モデル解答は使える
 - 「AI採点」を押すとログインを求められ、`ALLOWED_EMAILS` 以外のアカウントには「オーナー限定」と表示される
 - スマホなら「ホーム画面に追加」でアプリとして起動できる
+- `DATABASE_URL` があれば、ログインした端末どうしで学習データが同期される（AI採点とは別で、こちらは誰でも使える）

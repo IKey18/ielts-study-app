@@ -100,4 +100,5 @@ export const KEYS = {
   cbtMode:         'ielts_cbt_mode',
   writingHistory:  'ielts_writing_history',
   speakingHistory: 'ielts_speaking_history',
+  syncMeta:        'ielts_sync_meta',
 } as const;

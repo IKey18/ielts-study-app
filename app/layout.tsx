@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, IBM_Plex_Sans_JP, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { SessionProvider } from 'next-auth/react';
+import { SyncProvider } from '@/components/sync/SyncProvider';
 import { AppShell } from '@/components/layout/AppShell';
 
 const inter = Inter({
@@ -53,7 +54,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="h-full bg-bg text-ink antialiased">
         <SessionProvider>
-          <AppShell>{children}</AppShell>
+          <SyncProvider>
+            <AppShell>{children}</AppShell>
+          </SyncProvider>
         </SessionProvider>
       </body>
     </html>

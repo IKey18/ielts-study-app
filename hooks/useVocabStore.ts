@@ -22,7 +22,7 @@ export const DEFAULT_USER: UserProfile = {
   dailyLog:       [],
 };
 
-function initCards(rawVocab: RawVocabEntry[]): VocabCard[] {
+export function initCards(rawVocab: RawVocabEntry[]): VocabCard[] {
   const saved: VocabCard[] = LS.get(KEYS.cards, []);
   const savedMap = new Map(saved.map(c => [c.word.toLowerCase(), c]));
   const today = todayStr();

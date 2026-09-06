@@ -8,6 +8,7 @@ import { useLocalStorage, useIsHydrated } from '@/hooks/useLocalStorage';
 import { Card, SectionLabel, Toggle } from '@/components/ui';
 import { useDarkMode } from '@/hooks/useDarkMode';
 import { AuthStatus } from '@/components/auth/AuthStatus';
+import { SyncCard } from '@/components/sync/SyncCard';
 
 const SCORE_OPTIONS = [5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0, 8.5, 9.0];
 const WORD_OPTIONS  = [5, 10, 15, 20, 25, 30, 40, 50, 75, 100];
@@ -70,6 +71,7 @@ export default function SettingsPage() {
         <div className="space-y-4">
 
           <AuthStatus />
+          <SyncCard />
 
           {/* Profile */}
           <Card className="p-5">
