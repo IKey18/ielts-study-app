@@ -9,8 +9,8 @@ import { parseEnvelope } from '@/lib/sync/validate';
  *
  * Unlike the grading routes this is open to any signed-in account: storing a
  * few kilobytes per person costs nothing, while spending the owner's Claude
- * credit does. Data is keyed by Google account id, so one account's snapshot is
- * never reachable from another.
+ * credit does. Data is keyed by the signed-in email, so one account's snapshot
+ * is never reachable from another.
  */
 
 /** Roughly 40k studied cards — far past any real user, well under Neon's row limits. */
@@ -18,11 +18,11 @@ const MAX_BODY_BYTES = 2_000_000;
 
 async function requireUserId(): Promise<string | Response> {
   const session = await auth();
-  const id = session?.user?.id;
-  if (!id) {
+  const key = session?.user?.syncKey;
+  if (!key) {
     return Response.json({ error: 'SIGN_IN', message: 'Sign in to sync.' }, { status: 401 });
   }
-  return id;
+  return key;
 }
 
 function unconfigured() {
