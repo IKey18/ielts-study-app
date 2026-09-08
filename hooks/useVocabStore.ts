@@ -140,50 +140,53 @@ export function useVocabStore() {
     const updated = schedule(card, grade);
     const today = todayStr();
 
+    // Everything below reads from refs rather than state updaters. Updaters run
+    // during render and must be pure; persisting from inside one meant a write
+    // — and the storage notification it emits — happened mid-render, which
+    // React rejects now that other hooks subscribe to that channel.
+    const prevCards = cardsRef.current;
+    const prevUser  = userRef.current;
+
     // Snapshot before mutating, so stepping back restores the exact prior state.
-    // Taken here rather than inside a state updater, which must stay pure.
     undoStack.current.push({
-      card: cardsRef.current.find(c => c.id === card.id) ?? card,
-      user: userRef.current,
+      card: prevCards.find(c => c.id === card.id) ?? card,
+      user: prevUser,
     });
 
-    setCards(prev => {
-      const next = prev.map(c => c.id === card.id ? updated : c);
-      LS.set(KEYS.cards, next);
-      return next;
-    });
+    const nextCards = prevCards.map(c => c.id === card.id ? updated : c);
 
-    setUser(prev => {
-      const doneToday = today === prev.lastStudyDate ? prev.doneToday + 1 : 1;
-      // Immutable update of dailyLog (no in-place mutation of inner objects)
-      const existingIdx = prev.dailyLog.findIndex(l => l.date === today);
-      const log = existingIdx >= 0
-        ? prev.dailyLog.map((l, i) => i === existingIdx ? { ...l, words: l.words + 1 } : l)
-        : [...prev.dailyLog, { date: today, words: 1 }];
+    const doneToday = today === prevUser.lastStudyDate ? prevUser.doneToday + 1 : 1;
+    // Immutable update of dailyLog (no in-place mutation of inner objects)
+    const existingIdx = prevUser.dailyLog.findIndex(l => l.date === today);
+    const log = existingIdx >= 0
+      ? prevUser.dailyLog.map((l, i) => i === existingIdx ? { ...l, words: l.words + 1 } : l)
+      : [...prevUser.dailyLog, { date: today, words: 1 }];
 
-      const streak = today === prev.lastStudyDate
-        ? prev.streak
-        : isYesterday(prev.lastStudyDate)
-          ? prev.streak + 1
-          : 1;
+    const streak = today === prevUser.lastStudyDate
+      ? prevUser.streak
+      : isYesterday(prevUser.lastStudyDate)
+        ? prevUser.streak + 1
+        : 1;
 
-      // Exponential moving average over the last ~20 answers (alpha = 1/20)
-      // This converges quickly and doesn't accumulate rounding drift like the previous formula.
-      const ALPHA = 0.05;
-      const sample = correct ? 1 : 0;
-      const recentAccuracy = prev.recentAccuracy * (1 - ALPHA) + sample * ALPHA;
+    // Exponential moving average over the last ~20 answers (alpha = 1/20)
+    // This converges quickly and doesn't accumulate rounding drift like the previous formula.
+    const ALPHA = 0.05;
+    const sample = correct ? 1 : 0;
+    const recentAccuracy = prevUser.recentAccuracy * (1 - ALPHA) + sample * ALPHA;
 
-      const next: UserProfile = {
-        ...prev,
-        doneToday,
-        lastStudyDate: today,
-        streak,
-        recentAccuracy: parseFloat(recentAccuracy.toFixed(3)),
-        dailyLog: log.slice(-30),
-      };
-      LS.set(KEYS.user, next);
-      return next;
-    });
+    const nextUser: UserProfile = {
+      ...prevUser,
+      doneToday,
+      lastStudyDate: today,
+      streak,
+      recentAccuracy: parseFloat(recentAccuracy.toFixed(3)),
+      dailyLog: log.slice(-30),
+    };
+
+    setCards(nextCards);
+    setUser(nextUser);
+    LS.set(KEYS.cards, nextCards);
+    LS.set(KEYS.user, nextUser);
   }, [cardsRef, userRef]);
 
   /**
@@ -198,14 +201,12 @@ export function useVocabStore() {
     const entry = undoStack.current.pop();
     if (!entry) return;
 
-    setCards(prev => {
-      const next = prev.map(c => c.id === entry.card.id ? entry.card : c);
-      LS.set(KEYS.cards, next);
-      return next;
-    });
-    LS.set(KEYS.user, entry.user);
+    const nextCards = cardsRef.current.map(c => c.id === entry.card.id ? entry.card : c);
+    setCards(nextCards);
     setUser(entry.user);
-  }, []);
+    LS.set(KEYS.cards, nextCards);
+    LS.set(KEYS.user, entry.user);
+  }, [cardsRef]);
 
   const queue = useCallback((maxNew = 20, maxReview = 60) =>
     buildQueue(cards, maxNew, maxReview), [cards]);

@@ -31,6 +31,7 @@ export function SyncCard() {
           {sync.lastSyncedAt && sync.phase !== 'error' && (
             <p className="text-[11px] font-ui text-ink-faint mt-0.5">
               最終同期 {clockTime(sync.lastSyncedAt)}
+              {sync.syncedWords !== null && ` · 学習済み ${sync.syncedWords} 語`}
             </p>
           )}
           {sync.message && (

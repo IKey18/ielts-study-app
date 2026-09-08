@@ -19,6 +19,8 @@ export interface SyncStatus {
   phase:        SyncPhase;
   lastSyncedAt: string | null;
   message:      string | null;
+  /** Studied words in the snapshot the server last returned. */
+  syncedWords:  number | null;
   syncNow:      () => void;
 }
 
@@ -39,6 +41,10 @@ export function useSync(): SyncStatus {
   const [phase, setPhase]               = useState<SyncPhase>('idle');
   const [lastSyncedAt, setLastSyncedAt] = useState<string | null>(null);
   const [message, setMessage]           = useState<string | null>(null);
+  // Surfaced in the UI: without it, a sync that succeeds but carries nothing
+  // looks identical to one that carries everything, which makes a report of
+  // "it is not syncing" impossible to act on.
+  const [syncedWords, setSyncedWords]   = useState<number | null>(null);
 
   // Serialised local data as of the last sync, to tell a real edit apart from
   // the writes this hook makes itself.
@@ -99,6 +105,7 @@ export function useSync(): SyncStatus {
         }
 
         fingerprint.current = JSON.stringify(readLocalPayload());
+        setSyncedWords(Object.keys(snapshot.payload.cards).length);
         setLastSyncedAt(new Date().toISOString());
         setPhase('synced');
       } while (queued.current);
@@ -151,6 +158,7 @@ export function useSync(): SyncStatus {
     phase: status === 'unauthenticated' ? 'signed-out' : phase,
     lastSyncedAt,
     message,
+    syncedWords,
     syncNow,
   };
 }
