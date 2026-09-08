@@ -2,7 +2,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import type { VocabCard, UserProfile, Grade } from '@/types';
 import type { RawVocabEntry } from '@/data/vocabulary';
-import { LS, KEYS } from '@/lib/storage';
+import { LS, KEYS, subscribeToStorage } from '@/lib/storage';
 import { schedule, buildQueue, predictBand } from '@/lib/srs';
 import { todayStr } from '@/lib/scoring';
 import { useLatest } from './useLatest';
@@ -54,6 +54,35 @@ export function initCards(rawVocab: RawVocabEntry[]): VocabCard[] {
   });
 }
 
+/**
+ * Carry saved SRS state onto an in-memory deck, matched by word.
+ *
+ * Returns the original array when nothing differs, so a write this hook made
+ * itself does not cause a pointless re-render. Matching on the word rather than
+ * the id is deliberate: ids are positions in the static vocabulary file, so a
+ * saved deck from a different revision of that file would otherwise attach
+ * progress to the wrong cards.
+ */
+export function applySavedProgress(deck: VocabCard[], saved: VocabCard[]): VocabCard[] {
+  if (saved.length === 0) return deck;
+
+  const byWord = new Map(saved.map(c => [c.word.toLowerCase(), c]));
+  let changed = false;
+
+  const next = deck.map(card => {
+    const s = byWord.get(card.word.toLowerCase());
+    if (!s) return card;
+    if (s.state === card.state && s.ease === card.ease && s.interval === card.interval
+      && s.due === card.due && s.reps === card.reps && s.lapses === card.lapses) {
+      return card;
+    }
+    changed = true;
+    return { ...card, state: s.state, ease: s.ease, interval: s.interval, due: s.due, reps: s.reps, lapses: s.lapses };
+  });
+
+  return changed ? next : deck;
+}
+
 /** One reversible grade: the card and profile exactly as they were before it. */
 interface UndoEntry {
   card: VocabCard;
@@ -82,6 +111,20 @@ export function useVocabStore() {
     });
     return () => { cancelled = true; };
   }, []);
+
+  // The deck also changes from outside this hook: the sync loop writes a merged
+  // snapshot from the account's other devices straight into storage. Without
+  // re-reading here the screen would keep showing whatever was loaded at mount,
+  // and a phone that had just synced would look as though it never had.
+  useEffect(() => {
+    if (!ready) return;
+    return subscribeToStorage(() => {
+      const savedCards = LS.get<VocabCard[]>(KEYS.cards, []);
+      const savedUser  = LS.get<UserProfile>(KEYS.user, DEFAULT_USER);
+      setCards(prev => applySavedProgress(prev, savedCards));
+      setUser(prev => (prev === savedUser ? prev : savedUser));
+    });
+  }, [ready]);
 
   const saveCards = useCallback((next: VocabCard[]) => {
     setCards(next);
