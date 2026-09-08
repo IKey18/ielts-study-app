@@ -153,6 +153,26 @@ flowchart LR
 - **どちらの端末が先にアップロードしても結果が同じ**（可換性）
 - **マージ済みをもう一度マージしても変わらない**（冪等性）
 
+### 同期の身元をどこに置くか
+
+最初は Auth.js の `token.sub` を同期キーにしていました。壊れました。
+
+DBアダプタを使わない構成では、Auth.js は `user.id`（=`token.sub`）に
+**ログインのたびにランダムUUID**を振ります。意図的な設計で、
+「idはアプリ側のユーザーテーブルに属するもので、プロバイダに依存させない」ため。
+
+結果、同じアカウントでも端末ごとに別の行と同期し、**両方が「同期済み」と表示**しました。
+通信も認証もマージも表示も、どの層も自分の契約は果たしていた。
+
+今はログイン中のメールアドレスをキーにしています。このアプリが既に
+アイデンティティとして使っている値（`ALLOWED_EMAILS` が照合しているのも同じ）で、
+端末をまたいで同一、既存セッションでも再ログイン不要で効きます。
+
+原因を特定できたのは、同期カードに**実際に同期した語数を表示**したからでした。
+`399` と `0` が並んだ瞬間に「同じ行を見ていない」が確定します
+（マージは和集合なので、同じ行なら数字が食い違うことは原理的にありえない）。
+**成功表示は正しさの証拠にならない**、というのがこの機能で一番高くついた学びです。
+
 ### localStorage を React の外部ストアとして扱う
 
 `useState` + `useEffect` で読み書きすると、SSR とのズレ・タブ間の不整合・
@@ -177,7 +197,7 @@ flowchart LR
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
-| テスト | **Vitest** — 137件 |
+| テスト | **Vitest** — 143件 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -206,7 +226,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # tsc --noEmit → eslint → vitest（137件）
+npm run verify              # tsc --noEmit → eslint → vitest（143件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 ```
