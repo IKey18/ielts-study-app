@@ -120,9 +120,16 @@ flowchart LR
 以前は「JSON で返して」とプロンプトで頼み、正規表現で抜き出していました。
 モデルが前置きを書くと壊れます。
 
-今は **structured output**（Zod スキーマ + `messages.parse()`）でサーバー側が形を保証するので、
-パース失敗という failure mode が原理的に消えました。
-`stop_reason` が `refusal` / `max_tokens` の場合も区別して 502 を返します。
+今は **structured output**（Zod スキーマ）でサーバー側が形を保証しています。
+
+ただし「パース失敗が原理的に消えた」と書いていたのは誤りでした。出力が `max_tokens` で
+途中で切れれば JSON も途中で切れます。しかも `messages.parse()` は `stop_reason` を見る前に
+本文を JSON として読むので、「採点が途中で切れました」と返すはずの分岐に届かず、
+汎用の 500 になっていました。SDK を 1.x に上げるときに通信部分をスタブした契約テストを書いて、
+初めてこれに気づきました（旧コードでは 8件中3件が失敗）。
+
+今は `messages.create()` で受け取り、**先に `stop_reason` を確認してから**スキーマで読みます。
+拒否・打ち切り・形の不一致は、それぞれ別の 502 になります。
 
 ### 端末間同期は「上書き」ではなく「マージ」
 
@@ -184,20 +191,38 @@ DBアダプタを使わない構成では、Auth.js は `user.id`（=`token.sub`
 
 同期機能もこの購読チャネルに乗っているだけなので、**各画面は同期の存在を知りません。**
 
+### TypeScript を2つのバージョンで併用している理由
+
+型チェックは **TypeScript 7**（Go で書き直されたネイティブコンパイラ）で回しています。
+このリポジトリでは 1MB の語彙 JSON を `resolveJsonModule` で型付けしているため、
+TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりました（どちらも型エラー0件、Windows・ウォーム状態の実測）。
+
+ただし TS 7.0 にはまだ公開 JS API がありません。typescript-eslint と `next build` は
+その API で TypeScript を読み込むので、`typescript` パッケージ本体は API を持つ **6.0** に据え置き、
+7 は `typescript7` という別名で入れています。
+
+- `npm run typecheck` → TS 7（CI もこれ）
+- `npm run typecheck:ts6` → 比較・切り分け用
+- ESLint / `next build` → TS 6（7.1 で API が入ったら一本化する）
+
+6.0 を選んだのは、7.0 と同じ非推奨・既定値の変更を先取りしたバージョンだからです。
+5.x のままだと、2つのコンパイラで判定が食い違う余地が残ります。
+
 ---
 
 ## 技術スタック
 
 | レイヤー | 選定 |
 |---|---|
-| Framework | **Next.js 16**（App Router / Turbopack）+ **React 19** + TypeScript strict |
+| Framework | **Next.js 16.5**（App Router / Turbopack）+ **React 19.3** + TypeScript strict |
+| 型チェック | **TypeScript 7**（Go ネイティブ）。ESLint と `next build` は TS 6.0 の JS API を使用 |
 | UI | **Tailwind CSS v4**（`@theme {}` の CSS-first トークン）、ダークモード対応 |
 | AI | **Claude Sonnet 5** — adaptive thinking, `effort: medium`, **structured output**（Zod） |
 | 認証 | **Auth.js v5**（Google）+ 許可リストによる採点ゲート |
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
-| テスト | **Vitest** — 143件 |
+| テスト | **Vitest 5** — 151件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -226,7 +251,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # tsc --noEmit → eslint → vitest（143件）
+npm run verify              # TS 7 型チェック → eslint → vitest（151件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 ```
