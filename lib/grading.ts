@@ -85,14 +85,12 @@ export async function gradeWriting({ taskType, prompt, essay }: WritingGradeInpu
     ? 'Academic Writing Task 1 (data description, minimum 150 words, 20 minutes)'
     : 'Academic Writing Task 2 (essay, minimum 250 words, 40 minutes)';
 
-  const response = await client.messages.parse({
+  const format = zodOutputFormat(WritingFeedbackSchema);
+  const response = await client.messages.create({
     model:      GRADING_MODEL,
     max_tokens: 8000,
     thinking:   { type: 'adaptive' },
-    output_config: {
-      effort: 'medium',
-      format: zodOutputFormat(WritingFeedbackSchema),
-    },
+    output_config: { effort: 'medium', format },
     system: WRITING_SYSTEM,
     messages: [{
       role: 'user',
@@ -103,7 +101,7 @@ export async function gradeWriting({ taskType, prompt, essay }: WritingGradeInpu
     }],
   });
 
-  return unwrap(response);
+  return readGrade(response, format);
 }
 
 /* ── Speaking ─────────────────────────────────────────────────── */
@@ -133,14 +131,12 @@ export async function gradeSpeaking({ part, qaPairs }: SpeakingGradeInput): Prom
     return `Q${i + 1}: ${qa.question}\nA${i + 1} (${words} words): ${qa.answer}`;
   }).join('\n\n');
 
-  const response = await client.messages.parse({
+  const format = zodOutputFormat(SpeakingFeedbackSchema);
+  const response = await client.messages.create({
     model:      GRADING_MODEL,
     max_tokens: 8000,
     thinking:   { type: 'adaptive' },
-    output_config: {
-      effort: 'medium',
-      format: zodOutputFormat(SpeakingFeedbackSchema),
-    },
+    output_config: { effort: 'medium', format },
     system: SPEAKING_SYSTEM,
     messages: [{
       role: 'user',
@@ -153,22 +149,34 @@ export async function gradeSpeaking({ part, qaPairs }: SpeakingGradeInput): Prom
     }],
   });
 
-  return unwrap(response);
+  return readGrade(response, format);
 }
 
 /* ── Shared ───────────────────────────────────────────────────── */
 
-type Parsed<T> = Pick<Anthropic.Message, 'stop_reason'> & { parsed_output: T | null };
-
-function unwrap<T>(response: Parsed<T>): T {
+/**
+ * Check why the model stopped before reading what it wrote.
+ *
+ * This used to call `messages.parse()`, which JSON-parses the text as soon as
+ * the response arrives. A grade cut off at `max_tokens` is truncated JSON, so
+ * the SDK threw a generic parse error first and the stop-reason checks never
+ * ran: the route answered 500 "Internal error" instead of saying the grade was
+ * cut off. Parsing here, after the checks, keeps each failure distinct.
+ */
+function readGrade<T>(response: Anthropic.Message, format: { parse(content: string): T }): T {
   if (response.stop_reason === 'refusal') {
     throw new GradingError('The model declined to grade this text.', 502);
   }
   if (response.stop_reason === 'max_tokens') {
     throw new GradingError('The grade was cut off before completion.', 502);
   }
-  if (response.parsed_output == null) {
+  const text = response.content.find((b): b is Anthropic.TextBlock => b.type === 'text')?.text;
+  if (!text) {
     throw new GradingError('The model returned an unreadable grade.', 502);
   }
-  return response.parsed_output;
+  try {
+    return format.parse(text);
+  } catch {
+    throw new GradingError('The model returned an unreadable grade.', 502);
+  }
 }
