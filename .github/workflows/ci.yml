@@ -1,0 +1,46 @@
+name: CI
+
+# Every push on every branch: this is a single-developer repository, so a
+# branch push is the moment a change should be checked, PR or not.
+on:
+  push:
+  workflow_dispatch:
+
+# A newer push to the same branch makes the older run pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      # Type check with TypeScript 7 (the Go-native compiler). ESLint and
+      # `next build` still load TypeScript 6 through its JS API, which 7.0
+      # does not ship yet — see the typecheck scripts in package.json.
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      # The build needs no secrets: every server feature reads its env vars
+      # at request time and degrades when they are missing.
+      - name: Build
+        run: npm run build
