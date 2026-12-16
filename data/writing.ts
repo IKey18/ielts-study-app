@@ -5,21 +5,20 @@ export const TASK1_LIST: WritingTask1[] = [
     id: 't1-1',
     label: 'Task 1 — A',
     topic: 'Line Graph',
-    source: 'IELTS Academic',
     prompt: 'The graph below shows how the balance between owner-occupied and rented homes in England and Wales changed from 1918 to 2011.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
-    chartDesc: 'Line graph showing owned vs rented accommodation from 1918 to 2011',
+    chartDesc: 'Owner-occupied and rented homes, 1918–2011. Source: Office for National Statistics, 2011 Census analysis',
     chartData: {
       headers: ['Year', 'Owned (%)', 'Rented (%)'],
       rows: [
         ['1918', '23', '77'],
         ['1939', '32', '68'],
         ['1953', '32', '68'],
-        ['1961', '44', '56'],
+        ['1961', '43', '57'],
         ['1971', '51', '49'],
-        ['1981', '57', '43'],
-        ['1991', '67', '33'],
+        ['1981', '58', '42'],
+        ['1991', '68', '32'],
         ['2001', '69', '31'],
-        ['2011', '65', '35'],
+        ['2011', '64', '36'],
       ],
     },
     modelAnswer: `The line graph illustrates the proportion of households in owner-occupied and rented accommodation in England and Wales from 1918 to 2011.
@@ -28,7 +27,7 @@ Overall, there was a dramatic shift from rented to owned housing over the period
 
 In 1918, the vast majority of households — 77% — were in rented accommodation, while only 23% were owner-occupied. This situation changed significantly over subsequent decades. The proportion of owned housing rose steadily, crossing the 50% mark around 1971, when it stood at 51% compared to 49% for rented accommodation. This was the first time that owned housing became the dominant tenure type.
 
-The growth in home ownership continued through the 1980s and 1990s, reaching a peak of 69% in 2001. Meanwhile, rented accommodation fell correspondingly to a low of 31%. However, by 2011, this trend had reversed slightly, with owned accommodation dropping to 65% and rented housing recovering to 35%.
+The growth in home ownership continued through the 1980s and 1990s, reaching a peak of 69% in 2001. Meanwhile, rented accommodation fell correspondingly to a low of 31%. However, by 2011, this trend had reversed slightly, with owned accommodation dropping to 64% and rented housing recovering to 36%.
 
 In summary, while home ownership rose substantially over most of the 20th century, there is evidence of a modest resurgence in renting in recent years.`,
     modelBand: '8.0',
@@ -50,7 +49,6 @@ In summary, while home ownership rose substantially over most of the 20th centur
     id: 't1-2',
     label: 'Task 1 — B',
     topic: 'Bar Chart',
-    source: 'IELTS Academic',
     prompt: 'The chart below shows the average hours per week that people of different age groups in the UK spent on leisure activities in 2015.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
     chartDesc: 'Bar chart comparing leisure hours by age group',
     chartData: {
@@ -90,7 +88,6 @@ The 25–44 and 45–64 groups showed a gradual transition between these extreme
     id: 't1-3',
     label: 'Task 1 — C',
     topic: 'Table',
-    source: 'IELTS Academic',
     prompt: 'The table below gives information about annual coffee consumption per person in selected countries in 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
     chartDesc: 'Table of annual coffee consumption per capita (kg) by country',
     chartData: {
@@ -136,7 +133,6 @@ These figures suggest a strong correlation between Nordic culture and high coffe
     id: 't1-4',
     label: 'Task 1 — D',
     topic: 'Pie Chart',
-    source: 'IELTS Academic',
     prompt: 'The pie charts below show the proportion of electricity generated from different sources in a European country in 1990 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
     chartDesc: 'Pie chart: electricity generation by source, 2020',
     chartData: {
@@ -175,7 +171,6 @@ Overall, the most notable trend is the dramatic growth of renewable energy and t
     id: 't1-5',
     label: 'Task 1 — E',
     topic: 'Bar Chart',
-    source: 'IELTS Academic',
     prompt: 'The chart below shows the percentage of male and female students who chose different subjects at a UK university in 2019.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
     chartDesc: 'Bar chart: subject choices by gender (%) at a UK university, 2019',
     chartData: {
@@ -217,7 +212,6 @@ In summary, while gender parity was approaching in Business and Medicine, a pron
     id: 't1-6',
     label: 'Task 1 — F',
     topic: 'Line Graph',
-    source: 'IELTS Academic',
     prompt: 'The graph below shows the average daily screen time for teenagers and adults in four countries in 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
     chartDesc: 'Line graph: average daily screen time (hours) by age group across countries',
     chartData: {
@@ -260,7 +254,6 @@ export const TASK2_LIST: WritingTask2[] = [
     id: 't2-1',
     label: 'Task 2 — A',
     topic: 'Technology & Society',
-    source: 'IELTS Academic',
     prompt: 'Some people believe that the internet has made the world a better place. Others argue that it has had a negative impact on society.\n\nDiscuss both views and give your own opinion.\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.',
     modelAnswer: `The internet has undeniably transformed modern life, but whether this transformation has been entirely positive is a matter of ongoing debate. While there are compelling arguments on both sides, I believe the internet has been, on balance, a force for good.
 
@@ -291,7 +284,6 @@ In conclusion, the internet has both improved and complicated our lives. Its ove
     id: 't2-2',
     label: 'Task 2 — B',
     topic: 'Education',
-    source: 'IELTS Academic',
     prompt: 'In many countries, young people are encouraged to work or travel for a year between finishing high school and starting university.\n\nDo the advantages of this outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.',
     modelAnswer: `The concept of a "gap year" — taking time off between secondary school and university to work or travel — has become increasingly popular in many English-speaking countries. Although there are some drawbacks, I believe the benefits of this practice clearly outweigh them.
 
@@ -324,7 +316,6 @@ On balance, the personal and academic benefits of a gap year make it a worthwhil
     id: 't2-3',
     label: 'Task 2 — C',
     topic: 'Environment',
-    source: 'IELTS Academic',
     prompt: 'Many people argue that individuals can do very little to address climate change and that it is governments and large companies that must take action.\n\nTo what extent do you agree or disagree?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.',
     modelAnswer: `Climate change is one of the defining challenges of our era, and there is considerable debate about who bears the primary responsibility for addressing it. While I acknowledge that individual efforts are meaningful, I largely agree that systemic change led by governments and corporations is essential to make a real difference.
 

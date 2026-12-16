@@ -133,7 +133,6 @@ export interface WritingTask1 {
   id:          string;
   label:       string;
   topic:       string;
-  source:      string;
   prompt:      string;
   chartDesc:   string;
   chartData:   { headers: string[]; rows: string[][] };
@@ -147,7 +146,6 @@ export interface WritingTask2 {
   id:          string;
   label:       string;
   topic:       string;
-  source:      string;
   prompt:      string;
   modelAnswer: string;
   modelBand:   string;

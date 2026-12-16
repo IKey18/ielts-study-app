@@ -227,7 +227,7 @@ TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりまし�
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
-| テスト | **Vitest 5** — 155件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
+| テスト | **Vitest 5** — 171件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -256,7 +256,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # TS 7 型チェック → eslint → vitest（155件）
+npm run verify              # TS 7 型チェック → eslint → vitest（171件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
@@ -362,4 +362,9 @@ Hobby プラン（無料・非商用）で動きます。採点ルートは `max
 
 ## ライセンス / 素材について
 
-個人の学習用プロジェクトです。
+個人の学習用プロジェクトで、IELTS の運営団体とは関係ありません。
+
+- 練習問題は、公式のサンプル問題を転載せず、このアプリ用に用意したものです。
+- Writing Task 1 — A の数値は英国統計局（ONS）の
+  [2011 Census analysis](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/articles/homeownershipdownandrentingupforfirsttimeinacentury/2015-06-19)
+  に基づきます（[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)）。

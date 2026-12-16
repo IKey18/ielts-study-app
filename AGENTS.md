@@ -14,7 +14,7 @@ Commits in this repository must be authored as
 `213277443+IKey18@users.noreply.github.com` (set as the repo-local `user.email`).
 
 Vercel resolves a commit's author through GitHub before deciding who may deploy.
-The owner's `the owner's personal address` belongs to a *different* GitHub account -- it
+The owner's personal address belongs to a *different* GitHub account -- it
 cannot even be added to `IKey18` ("email is already in use") -- so commits authored
 with it are attributed to someone else, and the Hobby plan, which has no
 collaborators, blocks the deployment:
