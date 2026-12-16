@@ -21,7 +21,7 @@ export function AuthStatus() {
             <>
               <p className="text-[13px] font-ui font-medium text-ink">ログインしていません</p>
               <p className="text-[11px] font-jp text-ink-faint mt-0.5">
-                AI採点（Writing / Speaking）を使うには Google ログインが必要です。
+                ログインすると端末間で同期されます。AI採点はオーナー専用です。
               </p>
             </>
           )}

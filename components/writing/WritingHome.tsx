@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import type { WritingTask1, WritingTask2, WritingTestSet } from '@/types';
+import { SampleLink } from '@/components/samples/SampleLink';
 import { WritingHistory } from './WritingHistory';
 
 interface Props {
@@ -45,6 +46,8 @@ export function WritingHome({ task1List, task2List, testSets, onTask1, onTask2, 
           <WritingHistory />
         ) : (
           <>
+            <SampleLink className="mb-8" />
+
             {/* Task 1 */}
             <section className="mb-8">
               <p className="text-[11px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-3">

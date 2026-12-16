@@ -44,6 +44,7 @@ const PROGRESS = [
 ];
 
 const RAW = JSON.parse(await readFile('data/vocabulary-data.json', 'utf8'));
+const SAMPLES = JSON.parse(await readFile('data/grading-samples.json', 'utf8'));
 
 const studied = PROGRESS.flatMap(([word, state, interval, reps, lapses]) => {
   const index = RAW.findIndex(e => e.word.toLowerCase() === word);
@@ -84,54 +85,16 @@ const seed = {
       { skill: 'listening', date: day(-3), correct: 31, total: 40, band: '7.0', testType: 'fulltest' },
     ],
   },
+  // Grades are never invented: these are what Claude returned for the sample
+  // answers (see scripts/grade-samples.mjs).
   ielts_writing_history: [{
-    id: 'demo-w1', date: day(-1), taskType: 'task2', taskId: 't2-1',
-    taskLabel: 'Task 2 — Education', wordCount: 198,
-    prompt: 'Some people believe that university education should be free for everyone. To what extent do you agree or disagree?',
-    answer: [
-      'It is often argued that higher education ought to be provided at no cost to students.',
-      'While I accept that tuition fees deter some capable applicants, I believe that a fully',
-      'free system would be difficult to sustain, and that targeted support is a better answer.',
-      '',
-      'Those who favour free universities point to social mobility. Education are important for',
-      'society, and a student from a low-income household should not be excluded from medicine',
-      'or engineering simply because of the cost. In nowadays, many students graduate with debts',
-      'that shape their choices for a decade, which is hardly an efficient outcome for the country.',
-      '',
-      'However, universities are expensive to run, and the money has to come from somewhere.',
-      'Where tuition is abolished, the burden falls on general taxation, including on people who',
-      'never attend university themselves. It can bring many benefit, but it is also regressive.',
-      'A means-tested grant reaches the students who actually need help at a fraction of the cost.',
-      '',
-      'In conclusion, although free education is an attractive principle, I would argue that',
-      'well-designed financial support achieves the same goal more sustainably.',
-    ].join(' ').replace(/ {2,}/g, ' '),
-    feedback: {
-      band: 7.0, ta: 7.0, cc: 7.0, lr: 7.5, gra: 6.5,
-      focus: '主張は一貫しているが、反論への言及が薄い。',
-      errors: [
-        { original: 'Education are important for society.', corrected: 'Education is important for society.', explanation: 'education は不可算名詞なので単数扱い。' },
-        { original: 'In nowadays, many students...', corrected: 'Nowadays, many students...', explanation: 'nowadays は副詞なので前置詞は不要。' },
-        { original: 'It can bring many benefit.', corrected: 'It can bring many benefits.', explanation: 'many のあとは可算名詞の複数形。' },
-      ],
-      vocab: [
-        { weak: 'good', strong: 'beneficial' },
-        { weak: 'a lot of', strong: 'a substantial number of' },
-        { weak: 'think', strong: 'contend' },
-      ],
-      structure: '導入・本論2段落・結論の型は守れている。本論2の具体例が一般論に留まっているので、統計や実例を1つ入れると Task Response が上がる。',
-      strengths: '複文の運用が安定しており、譲歩表現（Although / While）が自然に使えている。',
-    },
+    id: 'demo-w1', date: day(-1), taskType: 'task2', taskId: SAMPLES.writing.taskId,
+    taskLabel: 'Task 2 — B', wordCount: SAMPLES.writing.answer.trim().split(/\s+/).length,
+    prompt: SAMPLES.writing.prompt, answer: SAMPLES.writing.answer, feedback: SAMPLES.writing.feedback,
   }],
   ielts_speaking_history: [{
-    id: 'demo-s1', date: day(-1), part: 2,
-    question: 'Describe a skill you would like to learn.',
-    answer: '',
-    feedback: {
-      band: 6.5, fc: 6.5, lr: 6.5, gra: 6.0,
-      focus: '流暢さは十分。語彙の幅がやや不足。',
-      errors: [], vocab: [], strengths: '2分間を言い淀みなく話し切れている。',
-    },
+    id: 'demo-s1', date: day(-1), part: SAMPLES.speaking.part,
+    question: SAMPLES.speaking.question, answer: SAMPLES.speaking.answer, feedback: SAMPLES.speaking.feedback,
   }],
 };
 
@@ -170,17 +133,11 @@ const run = async () => {
     await shoot(page, name, 1200);
   }
 
-  // The AI feedback is the feature that justifies the Claude bill, and it only
-  // renders inside an expanded history entry.
-  try {
-    await page.goto(BASE + '/writing', { waitUntil: 'networkidle' });
-    await page.getByRole('button', { name: '履歴' }).first().click();
-    await page.waitForTimeout(500);
-    await page.getByText('Task 2 — Education').first().click();
-    await shoot(page, '04-writing-feedback', 1200);
-  } catch {
-    console.log('  – skipped 04-writing-feedback (could not open the feedback panel)');
-  }
+  // The AI feedback is the feature that justifies the Claude bill. `/samples`
+  // is where a visitor sees it, so the README shows the same page.
+  await page.goto(BASE + '/samples', { waitUntil: 'networkidle' });
+  await page.locator('#writing h3').evaluate(el => el.scrollIntoView());
+  await shoot(page, '04-writing-feedback', 1200);
 
   // The flashcard is the screen the app is really about, and it only exists
   // once a session has been started.

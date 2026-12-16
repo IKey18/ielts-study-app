@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import type { VocabCard, UserProfile, SkillScoreStore } from '@/types';
 import { Card, ProgressBar, SectionLabel } from '@/components/ui';
+import { SampleLink } from '@/components/samples/SampleLink';
 import { avgBand, overallBand } from '@/lib/skillScores';
 import { todayStr } from '@/lib/scoring';
 import { useDaysUntil } from '@/hooks/useCountdown';
@@ -60,6 +61,8 @@ export function Dashboard({ cards, user, onStartVocab, bandScore, skillScores, w
       </div>
 
       <div className="px-4 space-y-4 max-w-2xl mx-auto">
+        <SampleLink />
+
         {/* KPI row */}
         <div className="grid grid-cols-3 gap-3">
           <Card className="p-4 text-center">

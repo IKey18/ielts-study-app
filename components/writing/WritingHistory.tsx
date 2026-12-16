@@ -3,6 +3,7 @@ import { useState } from 'react';
 import type { WritingHistoryEntry } from '@/types';
 import { KEYS } from '@/lib/storage';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { SampleLink } from '@/components/samples/SampleLink';
 import { WritingFeedbackPanel } from './WritingFeedbackPanel';
 
 const EMPTY: WritingHistoryEntry[] = [];
@@ -34,6 +35,7 @@ export function WritingHistory() {
         <p className="text-[32px] mb-3">📝</p>
         <p className="text-[14px] font-ui font-semibold text-ink">履歴なし</p>
         <p className="text-[12px] font-jp text-ink-faint mt-1">Writing 演習を完了すると自動的に保存されます</p>
+        <SampleLink className="mt-8" />
       </div>
     );
   }

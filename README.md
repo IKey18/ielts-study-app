@@ -9,7 +9,8 @@ PC とスマホの間で同期されます。
 🔗 **https://ielts-app-chi.vercel.app**
 
 > 練習問題・単語 SRS・録音・モデル解答は誰でも使えます。
-> AI 採点だけは許可リスト制です（自分の API クレジットで動いているため）。
+> AI 採点はオーナー専用です（自分の API クレジットで動いているため）。
+> 実際の採点結果は **[採点サンプル](https://ielts-app-chi.vercel.app/samples)** で見られます。
 
 ---
 
@@ -18,10 +19,13 @@ PC とスマホの間で同期されます。
 ### Writing — Claude による採点
 
 4基準のバンドスコア、最重要課題、誤りの指摘（原文 → 修正 → 日本語解説）、語彙の言い換え提案、構成講評まで返します。
+下の画像は、サンプル用の答案を実際に採点した結果です（出力は手直ししていません）。
 
 ![AI採点](docs/screenshots/04-writing-feedback.png)
 
 ### ダッシュボードと単語 SRS
+
+学習記録の数字は撮影用のデモデータです。
 
 | 今日やることが1画面に集約 | Anki モードの4段階採点 |
 |---|---|
@@ -109,7 +113,8 @@ flowchart LR
 かといって全機能をログイン必須にすると、**自分が毎日使うときの導線が重くなる**。
 
 - サインインは誰でも可。**AI 採点だけ** `ALLOWED_EMAILS` で制限
-- 弾かれた人には「オーナー限定です。練習機能はすべて使えます」と表示（アクセス拒否画面にしない）
+- 弾かれた人には、オーナー専用であることと**採点サンプルへのリンク**を表示（アクセス拒否画面にしない）
+- サンプルは一度だけ採点して保存した JSON。**何度開かれても API は呼ばれない**
 - ローカルは `AUTH_SECRET` 未設定なら認証をスキップ。**自分の学習はゼロ設定で続く**
 - 本番は `NODE_ENV=production` で必ず有効。設定を間違えても**閉じる側に倒れる**
 
@@ -222,7 +227,7 @@ TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりまし�
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
-| テスト | **Vitest 5** — 151件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
+| テスト | **Vitest 5** — 155件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -251,9 +256,10 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # TS 7 型チェック → eslint → vitest（151件）
+npm run verify              # TS 7 型チェック → eslint → vitest（155件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
+node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
 ```
 
 ---
@@ -266,6 +272,7 @@ ielts-app/
 │   ├── layout.tsx              # SessionProvider → SyncProvider → AppShell
 │   ├── dashboard/ vocabulary/ reading/ listening/
 │   ├── writing/ speaking/ stats/ settings/
+│   ├── samples/                # 採点サンプル（保存済みの結果だけ。API は呼ばない）
 │   └── api/
 │       ├── auth/[...nextauth]/ # Auth.js
 │       ├── writing/grade/      # POST — Claude 採点（structured output）
@@ -274,7 +281,8 @@ ielts-app/
 ├── components/
 │   ├── layout/ ui/             # AppShell, BottomNav / Btn, Card, Chip, ...
 │   ├── vocabulary/ reading/ listening/ writing/ speaking/ dashboard/
-│   ├── auth/                   # AuthStatus
+│   ├── auth/                   # AuthStatus, GraderGate
+│   ├── samples/                # SampleLink（未ログイン時だけ表示）
 │   └── sync/                   # SyncProvider, SyncCard
 ├── hooks/
 │   ├── useVocabStore.ts        # SRS 状態 + localStorage
@@ -297,9 +305,10 @@ ielts-app/
 │       ├── local.ts            # localStorage ⇄ スナップショット
 │       ├── store.ts            # Neon 読み書き
 │       └── types.ts
-├── data/                       # 語彙2,883語 + Reading/Listening/Writing/Speaking 問題
+├── data/                       # 語彙2,883語 + Reading/Listening/Writing/Speaking 問題 + 採点サンプル
 ├── scripts/
 │   ├── screenshots.mjs         # README 用スクショ生成（Playwright）
+│   ├── grade-samples.mjs       # 採点サンプルの生成
 │   └── make-icons.mjs          # PWA アイコン生成（依存ライブラリなし）
 └── types/index.ts
 ```

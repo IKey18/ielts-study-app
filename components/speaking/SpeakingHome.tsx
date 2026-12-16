@@ -1,5 +1,6 @@
 'use client';
 import type { SpeakingData, SpeakingTopic, SpeakingCueCard } from '@/types';
+import { SampleLink } from '@/components/samples/SampleLink';
 
 interface Props {
   data:       SpeakingData;
@@ -15,6 +16,8 @@ export function SpeakingHome({ data, onPart1, onPart2, onPart3, onPhrases }: Pro
       <div className="max-w-3xl mx-auto px-4 py-8">
         <h1 className="text-[22px] font-ui font-bold text-ink mb-1">Speaking</h1>
         <p className="text-[13px] font-jp text-ink-faint mb-8">Part 1–3 練習 + モデル解答 + フレーズ集</p>
+
+        <SampleLink className="mb-8" />
 
         {/* Part 1 */}
         <Section label="Part 1 — Introduction & Interview（4–5分）" desc="日常的なトピックについて質問に答える">

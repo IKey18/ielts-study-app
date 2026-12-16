@@ -3,9 +3,7 @@ import { useState, useCallback } from 'react';
 import type { WritingTask1, WritingTask2, WritingFeedback, WritingHistoryEntry } from '@/types';
 import { fmt } from '@/lib/scoring';
 import { saveEntry } from '@/lib/writingHistory';
-import { signIn } from 'next-auth/react';
-
-type AuthIssue = 'SIGN_IN' | 'NOT_ALLOWED';
+import { GraderGate, type AuthIssue } from '@/components/auth/GraderGate';
 import { useCountdown, useElapsed } from '@/hooks/useCountdown';
 import { WritingFeedbackPanel } from './WritingFeedbackPanel';
 import { Task1Chart } from './Task1Chart';
@@ -223,25 +221,7 @@ export function WritingPractice({ task, timeLimit, sharedRemaining, onExit, onSu
                   <p className="text-[11px] font-jp text-red-400 mt-1">ネットワーク接続を確認してください</p>
                 </div>
               )}
-              {authIssue && (
-                <div className="bg-surface border border-border rounded-2xl p-5 text-center">
-                  {authIssue === 'SIGN_IN' ? (
-                    <>
-                      <p className="text-[13px] font-jp text-ink">AI採点には Google ログインが必要です</p>
-                      <button
-                        onClick={() => signIn('google')}
-                        className="mt-3 text-[12px] font-ui font-semibold text-surface bg-ink rounded-lg px-4 py-2 hover:bg-ink-soft transition-colors"
-                      >
-                        Googleでログイン
-                      </button>
-                    </>
-                  ) : (
-                    <p className="text-[13px] font-jp text-ink-soft">
-                      AI採点はオーナー限定です。モデル解答と構成ガイドはそのまま使えます。
-                    </p>
-                  )}
-                </div>
-              )}
+              {authIssue && <GraderGate issue={authIssue} stillFree="モデル解答と構成ガイド" />}
               {feedback && <WritingFeedbackPanel feedback={feedback} />}
             </div>
           )}

@@ -1,0 +1,95 @@
+'use client';
+import type { SpeakingFeedback } from '@/types';
+
+function bandColor(b: number) {
+  if (b >= 7.5) return 'text-success';
+  if (b >= 6.5) return 'text-blue-600';
+  if (b >= 5.5) return 'text-yellow-600';
+  return 'text-red-500';
+}
+function barWidth(b: number) {
+  return `${Math.min(100, Math.max(0, Math.round(((b - 4) / 5) * 100)))}%`;
+}
+function barBg(b: number) {
+  if (b >= 7.5) return 'bg-success';
+  if (b >= 6.5) return 'bg-blue-500';
+  if (b >= 5.5) return 'bg-yellow-500';
+  return 'bg-red-400';
+}
+
+const CRITERIA = [
+  { key: 'fc'  as const, label: 'Fluency & Coherence' },
+  { key: 'lr'  as const, label: 'Lexical Resource' },
+  { key: 'gra' as const, label: 'Grammatical Range' },
+];
+
+export function SpeakingFeedbackPanel({ feedback }: { feedback: SpeakingFeedback }) {
+  return (
+    <div className="space-y-3">
+      {/* Score */}
+      <div className="bg-surface border border-border rounded-2xl p-4 flex items-center gap-4">
+        <div className="text-center shrink-0">
+          <p className={`text-[36px] font-mono font-bold leading-none ${bandColor(feedback.band)}`}>
+            {feedback.band.toFixed(1)}
+          </p>
+          <p className="text-[10px] font-ui text-ink-faint mt-1">Overall Band</p>
+        </div>
+        <div className="flex-1 space-y-2">
+          {CRITERIA.map(c => (
+            <div key={c.key} className="flex items-center gap-2">
+              <span className="text-[10px] font-ui text-ink-faint w-[100px] shrink-0 truncate">{c.label}</span>
+              <div className="flex-1 h-2 bg-border rounded-full overflow-hidden">
+                <div className={`h-full rounded-full ${barBg(feedback[c.key])}`} style={{ width: barWidth(feedback[c.key]) }} />
+              </div>
+              <span className={`text-[11px] font-mono font-bold w-7 text-right ${bandColor(feedback[c.key])}`}>
+                {feedback[c.key].toFixed(1)}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Focus */}
+      <div className="bg-amber-50 border border-amber-200 rounded-xl p-3">
+        <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-amber-700 mb-1">📌 最重要課題</p>
+        <p className="text-[12px] font-jp text-amber-900 leading-relaxed">{feedback.focus}</p>
+      </div>
+
+      {/* Errors */}
+      {feedback.errors?.length > 0 && (
+        <div className="bg-surface border border-border rounded-xl p-3">
+          <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-2">🔴 要修正</p>
+          <div className="space-y-2.5">
+            {feedback.errors.map((e, i) => (
+              <div key={i} className="border-l-2 border-red-300 pl-3">
+                <p className="text-[11px] font-en text-red-600 line-through">{e.original}</p>
+                <p className="text-[11px] font-en text-success font-medium mt-0.5">→ {e.correction}</p>
+                <p className="text-[10px] font-jp text-ink-soft mt-0.5">{e.explanation}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Vocab + Strengths */}
+      <div className="grid grid-cols-2 gap-3">
+        <div className="bg-surface border border-border rounded-xl p-3">
+          <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-2">💡 語彙</p>
+          <div className="space-y-1.5">
+            {feedback.vocab?.map((v, i) => (
+              <div key={i} className="flex items-center gap-1 text-[11px] flex-wrap">
+                <span className="font-en text-ink-soft bg-surface-alt px-1.5 py-0.5 rounded">{v.weak}</span>
+                <span className="text-ink-faint">→</span>
+                <span className="font-en font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">{v.strong}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="bg-surface border border-border rounded-xl p-3">
+          <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-2">✅ よかった点</p>
+          <p className="text-[11px] font-jp text-ink leading-relaxed">{feedback.strengths}</p>
+        </div>
+      </div>
+    </div>
+  );
+}
