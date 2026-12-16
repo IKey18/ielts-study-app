@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PASSAGES } from '@/data/reading';
+import { RAW_VOCAB } from '@/data/vocabulary';
 
 /**
  * A question whose answer is not in the text can never be answered correctly,
@@ -28,5 +29,17 @@ describe.each(PASSAGES)('reading passage $id — $title', passage => {
         }
       }
     }
+  });
+});
+
+describe('vocabulary', () => {
+  it('lists each word once, because progress is stored by word', () => {
+    const words = RAW_VOCAB.map(e => e.word.toLowerCase());
+    expect(words.filter((w, i) => words.indexOf(w) !== i)).toEqual([]);
+  });
+
+  it('gives every word a Japanese meaning and a part of speech', () => {
+    const incomplete = RAW_VOCAB.filter(e => !/[\u3040-\u30ff\u4e00-\u9fff]/.test(e.meaning) || !e.pos);
+    expect(incomplete.map(e => e.word)).toEqual([]);
   });
 });

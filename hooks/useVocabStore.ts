@@ -22,36 +22,39 @@ export const DEFAULT_USER: UserProfile = {
   dailyLog:       [],
 };
 
+/**
+ * Build the deck: content from the vocabulary file, progress from storage.
+ *
+ * A saved card is never used whole. It carries a copy of the meaning, example
+ * and id from the day it was saved, so reusing it would keep showing text that
+ * has since been corrected, and two cards could end up with the same id.
+ */
 export function initCards(rawVocab: RawVocabEntry[]): VocabCard[] {
-  const saved: VocabCard[] = LS.get(KEYS.cards, []);
-  const savedMap = new Map(saved.map(c => [c.word.toLowerCase(), c]));
   const today = todayStr();
 
-  return rawVocab.map((raw, i) => {
-    const key = raw.word.toLowerCase();
-    if (savedMap.has(key)) return savedMap.get(key)!;
-    return {
-      id:           i + 1,
-      word:         raw.word,
-      meaning:      raw.meaning,
-      level:        raw.level ?? 'Academic',
-      pos:          raw.pos ?? '',
-      ipa:          raw.ipa ?? '',
-      example:      raw.example ?? '',
-      example_ja:   raw.example_ja ?? '',
-      synonyms:     raw.synonyms ?? [],
-      frequency:    raw.frequency ?? 3,
-      collocations: raw.collocations ?? [],
-      topic:        raw.topic ?? '',
-      note:         raw.note ?? '',
-      state:        'new',
-      ease:         2.5,
-      interval:     0,
-      due:          today,
-      reps:         0,
-      lapses:       0,
-    };
-  });
+  const deck = rawVocab.map((raw, i): VocabCard => ({
+    id:           i + 1,
+    word:         raw.word,
+    meaning:      raw.meaning,
+    level:        raw.level ?? 'Academic',
+    pos:          raw.pos ?? '',
+    ipa:          raw.ipa ?? '',
+    example:      raw.example ?? '',
+    example_ja:   raw.example_ja ?? '',
+    synonyms:     raw.synonyms ?? [],
+    frequency:    raw.frequency ?? 3,
+    collocations: raw.collocations ?? [],
+    topic:        raw.topic ?? '',
+    note:         raw.note ?? '',
+    state:        'new',
+    ease:         2.5,
+    interval:     0,
+    due:          today,
+    reps:         0,
+    lapses:       0,
+  }));
+
+  return applySavedProgress(deck, LS.get<VocabCard[]>(KEYS.cards, []));
 }
 
 /**
@@ -99,7 +102,7 @@ export function useVocabStore() {
 
   useEffect(() => {
     let cancelled = false;
-    // Lazy-load the 1MB vocab JSON only when this hook actually mounts.
+    // Lazy-load the vocab JSON (~0.8MB) only when this hook actually mounts.
     // Pages that don't import useVocabStore (e.g. Settings) won't pay the cost.
     import('@/data/vocabulary').then(({ RAW_VOCAB }) => {
       if (cancelled) return;

@@ -1,5 +1,7 @@
-import { describe, it, expect } from 'vitest';
-import { applySavedProgress } from './useVocabStore';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { applySavedProgress, initCards } from './useVocabStore';
+import { KEYS } from '@/lib/storage';
+import type { RawVocabEntry } from '@/data/vocabulary';
 import type { VocabCard } from '@/types';
 
 function card(over: Partial<VocabCard> = {}): VocabCard {
@@ -57,5 +59,26 @@ describe('applySavedProgress', () => {
   it('ignores saved words that are no longer in the deck', () => {
     const deck = [card({ word: 'sustain' })];
     expect(applySavedProgress(deck, [card({ word: 'removed-word', reps: 9 })])).toBe(deck);
+  });
+});
+
+describe('initCards', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('takes content and ids from the file, and only progress from a saved deck', () => {
+    const saved = [
+      card({ id: 2, word: 'inevitable', meaning: 'OLD', state: 'review', reps: 5, interval: 9, due: '2026-09-20' }),
+      card({ id: 9, word: 'removed-word', state: 'mastered', reps: 9 }),
+    ];
+    const store = { getItem: (k: string) => (k === KEYS.cards ? JSON.stringify(saved) : null) };
+    vi.stubGlobal('localStorage', store);
+    vi.stubGlobal('window', { localStorage: store });
+
+    const file = [{ word: 'inevitable', meaning: 'NEW' }, { word: 'sustain', meaning: 'x' }] as RawVocabEntry[];
+    const deck = initCards(file);
+
+    expect(deck.map(c => [c.id, c.word, c.meaning])).toEqual([[1, 'inevitable', 'NEW'], [2, 'sustain', 'x']]);
+    expect(deck[0]).toMatchObject({ state: 'review', reps: 5, interval: 9, due: '2026-09-20' });
+    expect(deck[1].state).toBe('new');
   });
 });

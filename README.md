@@ -31,7 +31,7 @@ PC とスマホの間で同期されます。
 |---|---|
 | ![ダッシュボード](docs/screenshots/01-dashboard.png) | ![フラッシュカード](docs/screenshots/05-flashcard.png) |
 
-| バンドスコアの推移 | 2,883語を状態別に管理 |
+| バンドスコアの推移 | 2,762語を状態別に管理 |
 |---|---|
 | ![統計](docs/screenshots/03-stats.png) | ![単語リスト](docs/screenshots/02-vocabulary.png) |
 
@@ -60,7 +60,7 @@ IELTS の勉強を始めたとき、単語アプリ・問題集・添削サー�
 
 | 機能 | 詳細 |
 |------|------|
-| **単語 SRS** | 2,883語（Academic / C1 / C2）を Modified SM-2 で管理。Simple（○×）と Anki（4段階）を切替 |
+| **単語 SRS** | 2,762語を Modified SM-2 で管理。Simple（○×）と Anki（4段階）を切替 |
 | **Reading** | 8パッセージ + フルテスト3本（60分タイマー）。True/False/NG・見出し選択・多択・空欄補充 |
 | **Listening** | 8セクション + フルテスト2本（40分）。Web Speech API で読み上げ、**話者ごとに声・ピッチ・速度を変える** |
 | **Writing** | Task 1 / 2 練習 + フルテスト3本 + **Claude による AI 採点**（4基準・誤り指摘・語彙提案・構成講評） |
@@ -156,8 +156,8 @@ flowchart LR
 同期キーは `id` ではなく **単語そのもの**です。`id` は静的語彙ファイル内の位置から採番しているため、
 単語を1つ追加しただけで全員の進捗が別の単語にずれてしまいます。
 
-送るのは**学習済みカードだけ**。残り約2,800語は静的ファイルにある情報しか持たないので、
-1MB のアップロードが数KBになります。テーマと CBT モードは端末ごとの設定なので同期しません。
+送るのは**学習済みカードだけ**。残り約2,700語は静的ファイルにある情報しか持たないので、
+1MB 近いアップロードが数KBになります。テーマと CBT モードは端末ごとの設定なので同期しません。
 
 マージ関数は純粋関数に切り出してテストしています。特に効いたのは次の2つで、
 分散同期で最初に壊れるのがここだからです。
@@ -199,7 +199,7 @@ DBアダプタを使わない構成では、Auth.js は `user.id`（=`token.sub`
 ### TypeScript を2つのバージョンで併用している理由
 
 型チェックは **TypeScript 7**（Go で書き直されたネイティブコンパイラ）で回しています。
-このリポジトリでは 1MB の語彙 JSON を `resolveJsonModule` で型付けしているため、
+このリポジトリでは大きな語彙 JSON（計測時は約1MB）を `resolveJsonModule` で型付けしているため、
 TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりました（どちらも型エラー0件、Windows・ウォーム状態の実測）。
 
 ただし TS 7.0 にはまだ公開 JS API がありません。typescript-eslint と `next build` は
@@ -226,8 +226,8 @@ TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりまし�
 | 認証 | **Auth.js v5**（Google）+ 許可リストによる採点ゲート |
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
-| 永続化 | localStorage（`useSyncExternalStore` ベース）+ 1MB 語彙 JSON の動的 import |
-| テスト | **Vitest 5** — 171件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
+| 永続化 | localStorage（`useSyncExternalStore` ベース）+ 語彙 JSON（約0.8MB）の動的 import |
+| テスト | **Vitest 5** — 174件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -256,7 +256,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # TS 7 型チェック → eslint → vitest（171件）
+npm run verify              # TS 7 型チェック → eslint → vitest（174件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
@@ -305,7 +305,7 @@ ielts-app/
 │       ├── local.ts            # localStorage ⇄ スナップショット
 │       ├── store.ts            # Neon 読み書き
 │       └── types.ts
-├── data/                       # 語彙2,883語 + Reading/Listening/Writing/Speaking 問題 + 採点サンプル
+├── data/                       # 語彙2,762語 + Reading/Listening/Writing/Speaking 問題 + 採点サンプル
 ├── scripts/
 │   ├── screenshots.mjs         # README 用スクショ生成（Playwright）
 │   ├── grade-samples.mjs       # 採点サンプルの生成
@@ -365,6 +365,14 @@ Hobby プラン（無料・非商用）で動きます。採点ルートは `max
 個人の学習用プロジェクトで、IELTS の運営団体とは関係ありません。
 
 - 練習問題は、公式のサンプル問題を転載せず、このアプリ用に用意したものです。
+- 単語データ（`data/vocabulary-data.json`）の先頭1,129語は、
+  [NGSL 1.2](https://www.newgeneralservicelist.com/new-general-service-list) と
+  [NAWL 1.2](https://www.newgeneralservicelist.com/new-academic-word-list)
+  （Browne, C., Culligan, B., & Phillips, J.）に照らして選び直し、
+  使用頻度順に並べました（859語が両リストに含まれ、残りは IELTS での重要度から残した語です）。
+  意味・類義語・例文は、このアプリ用に書き下ろしたものです（Claude で作成）。
+  両リストは [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) で公開されており、
+  この1,129語の部分も同じライセンスで提供します。
 - Writing Task 1 — A の数値は英国統計局（ONS）の
   [2011 Census analysis](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/articles/homeownershipdownandrentingupforfirsttimeinacentury/2015-06-19)
   に基づきます（[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)）。

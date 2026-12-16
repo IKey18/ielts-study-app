@@ -254,6 +254,16 @@ export default function SettingsPage() {
         <p className="text-center text-[11px] font-jp text-ink-faint mt-8">
           変更はすべて自動保存されます
         </p>
+        <p className="text-center text-[11px] font-jp text-ink-faint mt-2">
+          単語の一部は{' '}
+          <a href="https://www.newgeneralservicelist.com/" target="_blank" rel="noreferrer" className="underline hover:text-ink">
+            NGSL / NAWL
+          </a>
+          （Browne, Culligan & Phillips）をもとに選定 ·{' '}
+          <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.ja" target="_blank" rel="noreferrer" className="underline hover:text-ink">
+            CC BY-SA 4.0
+          </a>
+        </p>
       </div>
     </div>
   );
