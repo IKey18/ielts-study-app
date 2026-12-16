@@ -376,3 +376,5 @@ Hobby プラン（無料・非商用）で動きます。採点ルートは `max
 - Writing Task 1 — A の数値は英国統計局（ONS）の
   [2011 Census analysis](https://www.ons.gov.uk/peoplepopulationandcommunity/housing/articles/homeownershipdownandrentingupforfirsttimeinacentury/2015-06-19)
   に基づきます（[Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/)）。
+- このリポジトリを公開するにあたり、第三者の教材に由来するデータと個人のメールアドレスを、過去のコミットからも
+  取り除きました。そのため、初期のコミットでは README の語数と実際のデータ件数が一致しません。
