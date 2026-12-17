@@ -1,0 +1,19 @@
+[
+  {"id": "ac-t1-r1", "set": "practice", "examiner": 6, "sonnet-5 (v2)": [5.5, 5.5], "sonnet-5-5": [5], "opus-5-5": [6], "sonnet-5 + reference answers": [6]},
+  {"id": "ac-t1-r2", "set": "practice", "examiner": 4, "sonnet-5 (v2)": [4.5, 4.5], "sonnet-5-5": [4], "opus-5-5": [4.5], "sonnet-5 + reference answers": [4]},
+  {"id": "ac-t2-r1", "set": "practice", "examiner": 5.5, "sonnet-5 (v2)": [5, 5.5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [6]},
+  {"id": "ac-t2-r2", "set": "practice", "examiner": 7.5, "sonnet-5 (v2)": [6, 6], "sonnet-5-5": [5.5], "opus-5-5": [6], "sonnet-5 + reference answers": [6.5]},
+  {"id": "gt-2a-a", "set": "practice", "examiner": 5, "sonnet-5 (v2)": [4, 4.5], "sonnet-5-5": [4], "opus-5-5": [4.5], "sonnet-5 + reference answers": [4]},
+  {"id": "gt-2a-b", "set": "practice", "examiner": 8, "sonnet-5 (v2)": [5.5, 5.5], "sonnet-5-5": [5.5], "opus-5-5": [5.5], "sonnet-5 + reference answers": [6.5]},
+  {"id": "gt-2b-a", "set": "practice", "examiner": 4, "sonnet-5 (v2)": [4, 4], "sonnet-5-5": [4], "opus-5-5": [4], "sonnet-5 + reference answers": [4]},
+  {"id": "gt-2b-b", "set": "practice", "examiner": 6, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [5]},
+  {"id": "gt-2b-c", "set": "practice", "examiner": 8.5, "sonnet-5 (v2)": [6, 6], "sonnet-5-5": [6], "opus-5-5": [6], "sonnet-5 + reference answers": [7]},
+  {"id": "s1a-a", "set": "held out", "examiner": 5, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [4.5], "opus-5-5": [5], "sonnet-5 + reference answers": [5, 4.5]},
+  {"id": "s1a-b", "set": "held out", "examiner": 6, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [5, 5]},
+  {"id": "s1b-a", "set": "held out", "examiner": 6, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [5, 5]},
+  {"id": "s1b-b", "set": "held out", "examiner": 7, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5], "opus-5-5": [5.5], "sonnet-5 + reference answers": [5, 5.5]},
+  {"id": "s2a-a", "set": "held out", "examiner": 5, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [5, 5]},
+  {"id": "s2a-b", "set": "held out", "examiner": 6, "sonnet-5 (v2)": [4.5, 5], "sonnet-5-5": [5], "opus-5-5": [5], "sonnet-5 + reference answers": [5, 5]},
+  {"id": "s2b-a", "set": "held out", "examiner": 5, "sonnet-5 (v2)": [4.5, 4.5], "sonnet-5-5": [4], "opus-5-5": [4.5], "sonnet-5 + reference answers": [4, 4.5]},
+  {"id": "s2b-b", "set": "held out", "examiner": 7, "sonnet-5 (v2)": [5, 5], "sonnet-5-5": [5.5], "opus-5-5": [6], "sonnet-5 + reference answers": [5.5, 5.5]}
+]

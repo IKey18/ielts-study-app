@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { GRADING_SAMPLES } from '@/data/gradingSamples';
 import { WritingFeedbackPanel } from '@/components/writing/WritingFeedbackPanel';
 import { SpeakingFeedbackPanel } from '@/components/speaking/SpeakingFeedbackPanel';
+import { writingBandText } from '@/lib/skillScores';
 
 export const metadata: Metadata = {
   title: 'AI採点サンプル — IELTS Study',
@@ -26,8 +27,8 @@ export default function SamplesPage() {
         </dl>
 
         <nav className="flex gap-2 mb-10">
-          <JumpLink href="#writing" band={writing.feedback.band}>Writing</JumpLink>
-          <JumpLink href="#speaking" band={speaking.feedback.band}>Speaking</JumpLink>
+          <JumpLink href="#writing" band={writingBandText(writing.feedback)}>Writing</JumpLink>
+          <JumpLink href="#speaking" band={speaking.feedback.band.toFixed(1)}>Speaking</JumpLink>
         </nav>
 
         <section id="writing" className="scroll-mt-6 mb-14">
@@ -75,13 +76,13 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
   );
 }
 
-function JumpLink({ href, band, children }: { href: string; band: number; children: React.ReactNode }) {
+function JumpLink({ href, band, children }: { href: string; band: string; children: React.ReactNode }) {
   return (
     <a
       href={href}
       className="text-[12px] font-ui font-semibold text-ink-soft bg-surface-alt rounded-lg px-4 py-1.5 hover:text-ink transition-colors"
     >
-      {children} <span className="font-mono text-ink">Band {band.toFixed(1)}</span>
+      {children} <span className="font-mono text-ink">Band {band}</span>
     </a>
   );
 }

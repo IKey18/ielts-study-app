@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import type { WritingHistoryEntry } from '@/types';
 import { KEYS } from '@/lib/storage';
+import { writingBand, writingBandText } from '@/lib/skillScores';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { SampleLink } from '@/components/samples/SampleLink';
 import { WritingFeedbackPanel } from './WritingFeedbackPanel';
@@ -49,13 +50,13 @@ export function WritingHistory() {
             className="w-full text-left px-4 py-3 flex items-center gap-3 hover:bg-surface-alt transition-colors"
             onClick={() => setExpanded(expanded === entry.id ? null : entry.id)}
           >
-            <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg shrink-0 ${bandColor(entry.feedback.band)}`}>
-              {entry.feedback.band.toFixed(1)}
+            <span className={`text-[11px] font-mono font-bold px-2 py-0.5 rounded-lg shrink-0 ${bandColor(writingBand(entry.feedback))}`}>
+              {writingBandText(entry.feedback)}
             </span>
             <div className="flex-1 min-w-0">
               <p className="text-[13px] font-ui font-semibold text-ink truncate">{entry.taskLabel}</p>
               <p className="text-[11px] font-ui text-ink-faint">
-                {entry.taskType === 'task1' ? 'Task 1' : 'Task 2'} · {fmtDate(entry.date)} · {entry.wordCount}語
+                {entry.taskType === 'task1' ? 'Task 1' : 'Task 2'} · {fmtDate(entry.date)} · {entry.wordCount}語{!entry.feedback.examiner && ' · 補正前の点'}
               </p>
             </div>
             <span className="text-ink-faint text-[12px] shrink-0">{expanded === entry.id ? '▲' : '▼'}</span>

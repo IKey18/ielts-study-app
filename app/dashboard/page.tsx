@@ -4,6 +4,7 @@ import { Dashboard } from '@/components/dashboard/Dashboard';
 import { FlashcardSession } from '@/components/vocabulary/FlashcardSession';
 import { useVocabStore } from '@/hooks/useVocabStore';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { writingBand as bandOf } from '@/lib/skillScores';
 import { KEYS } from '@/lib/storage';
 import type {
   VocabCard, Grade, SkillScoreStore, WritingHistoryEntry, SpeakingHistoryEntry,
@@ -22,7 +23,7 @@ export default function DashboardPage() {
   const [writingHistory]  = useLocalStorage<WritingHistoryEntry[]>(KEYS.writingHistory, EMPTY_WRITING);
   const [speakingHistory] = useLocalStorage<SpeakingHistoryEntry[]>(KEYS.speakingHistory, EMPTY_SPEAKING);
 
-  const writingBand  = writingHistory[0]?.feedback.band  ?? null;
+  const writingBand  = writingHistory[0] ? bandOf(writingHistory[0].feedback) : null;
   const speakingBand = speakingHistory[0]?.feedback.band ?? null;
 
   if (!ready) return <div className="flex-1 flex items-center justify-center"><p className="text-ink-faint font-ui">Loading...</p></div>;

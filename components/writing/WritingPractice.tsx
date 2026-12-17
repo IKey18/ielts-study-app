@@ -53,6 +53,7 @@ export function WritingPractice({ task, timeLimit, sharedRemaining, onExit, onSu
           essay,
           taskType: isTask1(task) ? 'task1' : 'task2',
           prompt: task.prompt,
+          chartData: isTask1(task) ? task.chartData : undefined,
         }),
       });
 

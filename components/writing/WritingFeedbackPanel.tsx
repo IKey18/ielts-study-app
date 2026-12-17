@@ -1,5 +1,6 @@
 'use client';
 import type { WritingFeedback } from '@/types';
+import { writingBand, writingBandText } from '@/lib/skillScores';
 
 interface Props {
   feedback: WritingFeedback;
@@ -33,32 +34,47 @@ const CRITERIA = [
 ];
 
 export function WritingFeedbackPanel({ feedback, compact = false }: Props) {
+  const { examiner } = feedback;
   return (
     <div className="space-y-4">
       {/* Overall band */}
-      <div className="bg-surface border border-border rounded-2xl p-4 flex items-center gap-4">
-        <div className="text-center shrink-0">
-          <p className={`text-[36px] font-mono font-bold leading-none ${bandColor(feedback.band)}`}>
-            {feedback.band.toFixed(1)}
-          </p>
-          <p className="text-[10px] font-ui text-ink-faint mt-1">Overall Band</p>
-        </div>
-        <div className="flex-1 space-y-2">
-          {CRITERIA.map(c => (
-            <div key={c.key} className="flex items-center gap-2">
-              <span className="text-[10px] font-ui text-ink-faint w-[90px] shrink-0 truncate">{c.label}</span>
-              <div className="flex-1 h-2 bg-border rounded-full overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${barBg(feedback[c.key])}`}
-                  style={{ width: barWidth(feedback[c.key]) }}
-                />
+      <div className="bg-surface border border-border rounded-2xl p-4">
+        <div className="flex items-center gap-4">
+          <div className="text-center shrink-0">
+            <p className={`text-[36px] font-mono font-bold leading-none ${bandColor(writingBand(feedback))}`}>
+              {writingBandText(feedback)}
+            </p>
+            <p className="text-[10px] font-jp text-ink-faint mt-1">{examiner ? '推定バンド' : 'Overall Band'}</p>
+          </div>
+          <div className="flex-1 space-y-2">
+            {examiner && <p className="text-[10px] font-jp text-ink-faint">項目別（AIの点・補正前）</p>}
+            {CRITERIA.map(c => (
+              <div key={c.key} className="flex items-center gap-2">
+                <span className="text-[10px] font-ui text-ink-faint w-[90px] shrink-0 truncate">{c.label}</span>
+                <div className="flex-1 h-2 bg-border rounded-full overflow-hidden">
+                  <div
+                    className={`h-full rounded-full transition-all ${barBg(feedback[c.key])}`}
+                    style={{ width: barWidth(feedback[c.key]) }}
+                  />
+                </div>
+                <span className={`text-[11px] font-mono font-bold w-7 text-right ${bandColor(feedback[c.key])}`}>
+                  {feedback[c.key].toFixed(1)}
+                </span>
               </div>
-              <span className={`text-[11px] font-mono font-bold w-7 text-right ${bandColor(feedback[c.key])}`}>
-                {feedback[c.key].toFixed(1)}
-              </span>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
+
+        {/* Claude reads low, so say what was corrected and on what evidence. */}
+        {examiner && (
+          <p className="mt-4 pt-3 border-t border-border text-[11px] font-jp text-ink-soft leading-relaxed">
+            AIの点は <b className="font-mono text-ink">{feedback.band.toFixed(1)}</b> です。本番より低めに出るので、公式の答案に試験官が付けた点をもとに補正しました。
+            {examiner.seen
+              ? `AIが同じ点を付けた公式の答案${examiner.seen.answers}本では、試験官の点は${examiner.seen.low.toFixed(1)}〜${examiner.seen.high.toFixed(1)}でした。`
+              : 'AIがこの点を付けた公式の答案はまだないので、推定は参考程度に見てください。'}
+            {examiner.orMore && '高い点ほど根拠になる答案が少ないため、「7.5以上」までしか推定しません。'}
+          </p>
+        )}
       </div>
 
       {/* Focus */}
@@ -70,7 +86,7 @@ export function WritingFeedbackPanel({ feedback, compact = false }: Props) {
       </div>
 
       {/* Errors */}
-      {!compact && (
+      {!compact && feedback.errors.length > 0 && (
         <div className="bg-surface border border-border rounded-2xl p-4">
           <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-3">
             🔴 要修正
@@ -88,7 +104,7 @@ export function WritingFeedbackPanel({ feedback, compact = false }: Props) {
       )}
 
       {/* Vocab */}
-      {!compact && (
+      {!compact && feedback.vocab.length > 0 && (
         <div className="bg-surface border border-border rounded-2xl p-4">
           <p className="text-[10px] font-ui font-bold uppercase tracking-wide text-ink-faint mb-3">
             💡 語彙強化

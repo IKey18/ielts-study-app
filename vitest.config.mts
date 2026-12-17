@@ -9,7 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['lib/**/*.test.ts', 'hooks/**/*.test.ts'],
+    include: ['lib/**/*.test.ts', 'hooks/**/*.test.ts', 'eval/**/*.test.ts'],
     coverage: {
       provider: 'v8',
       include: ['lib/**/*.ts'],

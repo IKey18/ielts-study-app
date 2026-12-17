@@ -1,7 +1,9 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import { z } from 'zod';
-import type { WritingFeedback, SpeakingFeedback } from '@/types';
+import type { WritingFeedback, WritingTask1, SpeakingFeedback } from '@/types';
+import { quoteFound } from './quotes.ts';
+import { examinerEstimate, overallBand, SPEAKING_SCALE, WRITING_SCALE } from './rubric.ts';
 
 /**
  * Claude-backed IELTS grading.
@@ -20,6 +22,11 @@ const client = new Anthropic();
 
 /* ── Schemas ──────────────────────────────────────────────────── */
 
+/*
+ * Claude fills the fields in this order, so what it noticed comes before the
+ * bands that rest on it. The overall band is not asked for: it is arithmetic,
+ * and code does it.
+ */
 const band = z.number().describe('IELTS band, 4.0–9.0 in 0.5 steps');
 
 const ErrorItem = z.object({
@@ -29,88 +36,130 @@ const ErrorItem = z.object({
 });
 
 const VocabItem = z.object({
-  weak:   z.string().describe('Word or phrase the candidate used'),
+  weak:   z.string().describe('Exact word or phrase copied from the candidate text'),
   strong: z.string().describe('More precise / academic / natural alternative'),
 });
 
+const errors = z.array(ErrorItem).describe('Up to three clear mistakes, most important first; empty if there are none');
+const vocab  = z.array(VocabItem).describe('Up to three vocabulary upgrades; only where the alternative is clearly better');
+
 const WritingFeedbackSchema = z.object({
-  band:      band.describe('Overall band: average of TA, CC, LR, GRA rounded to nearest 0.5'),
+  strengths: z.string().describe('One or two genuine strengths, in Japanese'),
+  structure: z.string().describe('Paragraph-structure feedback in Japanese, 2–3 sentences'),
+  errors,
+  vocab,
   ta:        band.describe('Task Achievement / Task Response'),
   cc:        band.describe('Coherence & Cohesion'),
   lr:        band.describe('Lexical Resource'),
   gra:       band.describe('Grammatical Range & Accuracy'),
   focus:     z.string().describe('The single most important improvement, in Japanese, 1–2 sentences'),
-  errors:    z.array(ErrorItem).describe('Three most impactful errors'),
-  vocab:     z.array(VocabItem).describe('Three vocabulary upgrades'),
-  structure: z.string().describe('Paragraph-structure feedback in Japanese, 2–3 sentences'),
-  strengths: z.string().describe('One or two genuine strengths, in Japanese'),
 });
 
 const SpeakingFeedbackSchema = z.object({
-  band:      band.describe('Overall band: average of FC, LR, GRA rounded to nearest 0.5'),
+  strengths: z.string().describe('One or two genuine strengths, in Japanese'),
+  errors,
+  vocab,
   fc:        band.describe('Fluency & Coherence'),
   lr:        band.describe('Lexical Resource'),
   gra:       band.describe('Grammatical Range & Accuracy'),
   focus:     z.string().describe('The single most important improvement, in Japanese, 1–2 sentences'),
-  errors:    z.array(ErrorItem).describe('Three most impactful errors'),
-  vocab:     z.array(VocabItem).describe('Three vocabulary upgrades toward more natural or advanced phrasing'),
-  strengths: z.string().describe('One or two genuine strengths, in Japanese'),
 });
 
 /* ── Errors ───────────────────────────────────────────────────── */
 
 /** Thrown when Claude returned a response we cannot use as a grade. */
 export class GradingError extends Error {
-  constructor(message: string, readonly status: number) {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
     super(message);
     this.name = 'GradingError';
+    this.status = status;
   }
 }
 
+/* ── Prompts ──────────────────────────────────────────────────── */
+
+const scoring = (scale: string) => `Give the band a trained examiner would give, neither generous nor harsh, and use the whole scale from 4.0 to 9.0.
+
+SCORING
+- Judge each criterion separately against the scale below. The band is the highest level whose description the answer fully meets. Give a half band when it also shows some of the next level.
+- Mistakes are normal below Band 9. Judge how often they occur and whether they get in the way, not whether there are any: a Band 8 answer still has occasional ones.
+
+${scale}`;
+
+const LANGUAGE = 'All explanatory text is written in Japanese for a Japanese learner; quoted phrases stay in English.';
+
 /* ── Writing ──────────────────────────────────────────────────── */
 
-const WRITING_SYSTEM = `You are an expert IELTS Writing examiner applying the official public band descriptors.
-Score each criterion from 4.0 to 9.0 in 0.5 increments. Be honest and strict; do not inflate.
-All explanatory text is written in Japanese for a Japanese learner; quoted phrases stay in English.`;
+const writingSystem = (taskType: 'task1' | 'task2', hasChart: boolean) => `You are an IELTS Writing examiner. ${scoring(WRITING_SCALE[taskType])}
+
+CORRECTIONS ("errors")
+- List only clear mistakes in grammar, word choice, word form, spelling or punctuation${hasChart ? ', or statements that contradict the chart data. You have the figures but not the picture, so do not correct the type of chart' : ''}.
+- Correct English is not a mistake even if you would phrase it differently. If your explanation would have to admit that the original is acceptable, or only too strong or too informal, leave it out. Advice about ideas, examples, style or organisation belongs in "focus" or "structure".
+- If there are fewer than three clear mistakes, list fewer.${taskType === 'task1' && !hasChart ? '\n- The chart data is not available to you, so do not judge or correct any figures.' : ''}
+
+${LANGUAGE}`;
 
 export interface WritingGradeInput {
-  taskType: 'task1' | 'task2';
-  prompt:   string;
-  essay:    string;
+  taskType:   'task1' | 'task2';
+  prompt:     string;
+  essay:      string;
+  /** Task 1 only: the figures the candidate was shown. */
+  chartData?: WritingTask1['chartData'];
 }
 
-export async function gradeWriting({ taskType, prompt, essay }: WritingGradeInput): Promise<WritingFeedback> {
+/** The exact request the app sends, also used by `eval/` so it measures this one. */
+export function writingRequest({ taskType, prompt, essay, chartData }: WritingGradeInput) {
   const wordCount = essay.trim().split(/\s+/).filter(Boolean).length;
   const taskDesc = taskType === 'task1'
     ? 'Academic Writing Task 1 (data description, minimum 150 words, 20 minutes)'
     : 'Academic Writing Task 2 (essay, minimum 250 words, 40 minutes)';
 
+  const chart = chartData
+    ? `CHART DATA:\n${[chartData.headers, ...chartData.rows].map(row => row.join(' | ')).join('\n')}\n\n`
+    : '';
+
   const format = zodOutputFormat(WritingFeedbackSchema);
-  const response = await client.messages.create({
+  const params: Anthropic.MessageCreateParamsNonStreaming = {
     model:      GRADING_MODEL,
     max_tokens: 8000,
     thinking:   { type: 'adaptive' },
     output_config: { effort: 'medium', format },
-    system: WRITING_SYSTEM,
+    system: writingSystem(taskType, chart !== ''),
     messages: [{
       role: 'user',
       content:
         `Grade the following IELTS ${taskDesc}.\n\n` +
         `TASK PROMPT:\n${prompt}\n\n` +
+        chart +
         `STUDENT ESSAY (${wordCount} words):\n${essay}`,
     }],
-  });
+  };
+  const read = (response: Anthropic.Message): WritingFeedback => {
+    const grade = readGrade(response, format);
+    return { band: overallBand([grade.ta, grade.cc, grade.lr, grade.gra]), ...grade, ...checked(grade, essay) };
+  };
+  return { params, read };
+}
 
-  return readGrade(response, format);
+export async function gradeWriting(input: WritingGradeInput): Promise<WritingFeedback> {
+  const { params, read } = writingRequest(input);
+  const grade = read(await client.messages.create(params));
+  // Saved with the grade, so grades from an earlier grader are never corrected with this one's table.
+  return { ...grade, examiner: examinerEstimate(grade.band) };
 }
 
 /* ── Speaking ─────────────────────────────────────────────────── */
 
-const SPEAKING_SYSTEM = `You are an IELTS Speaking examiner applying the official public band descriptors.
-The candidate's speech has been transcribed to text, so pronunciation cannot be assessed:
-score only Fluency & Coherence, Lexical Resource, and Grammatical Range & Accuracy.
-Score each from 4.0 to 9.0 in 0.5 increments. Be honest — Japanese learners typically score 5.0–7.0.
-All explanatory text is written in Japanese for a Japanese learner; quoted phrases stay in English.`;
+const SPEAKING_SYSTEM = `You are an IELTS Speaking examiner. The candidate's speech has been transcribed to text, so pronunciation cannot be assessed. ${scoring(SPEAKING_SCALE)}
+
+CORRECTIONS ("errors")
+- List only clear mistakes in grammar, word choice or word form.
+- Correct English is not a mistake even if you would phrase it differently. If your explanation would have to admit that the original is acceptable, leave it out. Contractions, fillers and informal words are normal in speech. Advice about ideas or style belongs in "focus".
+- If there are fewer than three clear mistakes, list fewer.
+
+${LANGUAGE}`;
 
 export interface QAPair { question: string; answer: string; }
 
@@ -119,7 +168,8 @@ export interface SpeakingGradeInput {
   qaPairs: QAPair[];
 }
 
-export async function gradeSpeaking({ part, qaPairs }: SpeakingGradeInput): Promise<SpeakingFeedback> {
+/** See `writingRequest`. */
+export function speakingRequest({ part, qaPairs }: SpeakingGradeInput) {
   const partDesc = part === 1
     ? 'Part 1 (personal questions, short answers of roughly 30 seconds each)'
     : part === 2
@@ -132,7 +182,7 @@ export async function gradeSpeaking({ part, qaPairs }: SpeakingGradeInput): Prom
   }).join('\n\n');
 
   const format = zodOutputFormat(SpeakingFeedbackSchema);
-  const response = await client.messages.create({
+  const params: Anthropic.MessageCreateParamsNonStreaming = {
     model:      GRADING_MODEL,
     max_tokens: 8000,
     thinking:   { type: 'adaptive' },
@@ -147,12 +197,35 @@ export async function gradeSpeaking({ part, qaPairs }: SpeakingGradeInput): Prom
           : '') +
         `\n\n${qaBlock}`,
     }],
-  });
+  };
+  const read = (response: Anthropic.Message): SpeakingFeedback => {
+    const grade = readGrade(response, format);
+    return {
+      band: overallBand([grade.fc, grade.lr, grade.gra]),
+      ...grade,
+      ...checked(grade, qaPairs.map(qa => qa.answer).join('\n')),
+    };
+  };
+  return { params, read };
+}
 
-  return readGrade(response, format);
+export async function gradeSpeaking(input: SpeakingGradeInput): Promise<SpeakingFeedback> {
+  const { params, read } = speakingRequest(input);
+  return read(await client.messages.create(params));
 }
 
 /* ── Shared ───────────────────────────────────────────────────── */
+
+/**
+ * Keep only corrections and vocabulary that quote the answer and change it.
+ * About 2% of corrections "quoted" words the candidate never wrote.
+ */
+function checked(grade: Pick<WritingFeedback, 'errors' | 'vocab'>, answer: string) {
+  return {
+    errors: grade.errors.filter(e => quoteFound(e.original, answer) && !['', e.original.trim()].includes(e.correction.trim())),
+    vocab:  grade.vocab.filter(v => quoteFound(v.weak, answer)),
+  };
+}
 
 /**
  * Check why the model stopped before reading what it wrote.

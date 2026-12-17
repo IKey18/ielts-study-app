@@ -43,3 +43,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# grading eval: third-party sample answers and raw model output stay on this machine
+/eval/.local/

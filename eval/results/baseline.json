@@ -1,0 +1,178 @@
+{
+  "run": "baseline",
+  "model": "claude-sonnet-5",
+  "examiners": {
+    "answers": [
+      {
+        "id": "ac-t1-r1",
+        "examiner": 6,
+        "graded": [
+          5.5,
+          5.5,
+          5.5
+        ]
+      },
+      {
+        "id": "ac-t1-r2",
+        "examiner": 4,
+        "graded": [
+          4.5,
+          4.5,
+          4.5
+        ]
+      },
+      {
+        "id": "ac-t2-r1",
+        "examiner": 5.5,
+        "graded": [
+          5.5,
+          5.5,
+          5.5
+        ]
+      },
+      {
+        "id": "ac-t2-r2",
+        "examiner": 7.5,
+        "graded": [
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "gt-2a-a",
+        "examiner": 5,
+        "graded": [
+          4,
+          4,
+          4
+        ]
+      },
+      {
+        "id": "gt-2a-b",
+        "examiner": 8,
+        "graded": [
+          6,
+          6,
+          6
+        ]
+      },
+      {
+        "id": "gt-2b-a",
+        "examiner": 4,
+        "graded": [
+          4.5,
+          4.5,
+          4.5
+        ]
+      },
+      {
+        "id": "gt-2b-b",
+        "examiner": 6,
+        "graded": [
+          5,
+          5,
+          5
+        ]
+      },
+      {
+        "id": "gt-2b-c",
+        "examiner": 8.5,
+        "graded": [
+          6,
+          6,
+          6
+        ]
+      }
+    ],
+    "bias": -0.83,
+    "mae": 1.06,
+    "within": 0.44,
+    "maeInterval": [
+      0.61,
+      1.56
+    ],
+    "alwaysSayingSix": 1.28,
+    "order": 0.89
+  },
+  "raters": {
+    "essays": 60,
+    "personAgainstPerson": 0.72,
+    "usAgainstOnePerson": 0.77,
+    "overall": {
+      "spearman": 0.83,
+      "interval": [
+        0.72,
+        0.89
+      ]
+    },
+    "oneRunOnly": 0.8,
+    "grammar": {
+      "spearman": 0.82,
+      "interval": [
+        0.68,
+        0.91
+      ]
+    },
+    "vocabulary": {
+      "spearman": 0.71,
+      "interval": [
+        0.53,
+        0.83
+      ]
+    },
+    "cohesion": {
+      "spearman": 0.75,
+      "interval": [
+        0.6,
+        0.85
+      ]
+    },
+    "bandAtEachLevel": {
+      "2": 4,
+      "3": 4.47,
+      "4": 4.87,
+      "2.5": 4.2,
+      "3.5": 4.73,
+      "4.5": 5.33
+    }
+  },
+  "repeat": {
+    "answers": 75,
+    "runsEach": 3,
+    "identical": 0.79,
+    "halfBand": 0.21,
+    "oneBandOrMore": 0,
+    "widest": 0.5
+  },
+  "mechanical": {
+    "grades": 225,
+    "correctionsPerGrade": 2.97,
+    "overallIsNotTheAverage": 5,
+    "correctionsQuotingMissingText": {
+      "writing": 2,
+      "speaking": 0,
+      "of": 668
+    },
+    "vocabularyQuotingMissingText": {
+      "writing": 29,
+      "speaking": 2,
+      "of": 672
+    },
+    "correctionsThatChangeNothing": 1,
+    "gradesWithMistakesInThem": 33
+  },
+  "planted": {
+    "found": 42,
+    "possible": 45,
+    "listedButNotPlanted": 9,
+    "onTheCleanAnswer": 9
+  },
+  "cost": {
+    "spentDollars": 1.39,
+    "perGradeOnTheSite": 0.0114,
+    "secondsPerGrade": 9.78,
+    "gradesThatUsedThinking": 0.23,
+    "failures": 0
+  }
+}

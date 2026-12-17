@@ -2,7 +2,7 @@
 import type { VocabCard, UserProfile, SkillScore, SkillScoreStore, WritingHistoryEntry, SpeakingHistoryEntry } from '@/types';
 import { KEYS } from '@/lib/storage';
 import { predictBand } from '@/lib/srs';
-import { avgBand, overallBand } from '@/lib/skillScores';
+import { avgBand, overallBand, writingBand, writingBandText } from '@/lib/skillScores';
 import { todayStr } from '@/lib/scoring';
 import { useDaysUntil } from '@/hooks/useCountdown';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
@@ -78,8 +78,9 @@ function WritingRow({ entry }: { entry: WritingHistoryEntry }) {
       <span className="text-[11px] font-mono text-ink-faint w-24 shrink-0">{date}</span>
       <span className="text-[11px] font-ui text-ink-faint shrink-0">{entry.taskType === 'task1' ? 'Task 1' : 'Task 2'}</span>
       <span className="flex-1 text-right text-[12px] font-ui text-ink truncate">{entry.taskLabel}</span>
-      <span className="text-[13px] font-mono font-bold shrink-0" style={{ color: BAND_COLOR(entry.feedback.band) }}>
-        {entry.feedback.band.toFixed(1)}
+      {!entry.feedback.examiner && <span className="text-[10px] font-jp text-ink-faint shrink-0">補正前</span>}
+      <span className="text-[13px] font-mono font-bold shrink-0" style={{ color: BAND_COLOR(writingBand(entry.feedback)) }}>
+        {writingBandText(entry.feedback)}
       </span>
     </div>
   );
@@ -129,7 +130,7 @@ export default function StatsPage() {
   const vocabBand = total > 0 ? predictBand(cards, accuracy, studyDays) : null;
   const rBand     = avgBand(skillScores.reading);
   const lBand     = avgBand(skillScores.listening);
-  const wBand     = writingHistory.length  > 0 ? writingHistory[0].feedback.band  : null;
+  const wBand     = writingHistory.length  > 0 ? writingBand(writingHistory[0].feedback) : null;
   const sBand     = speakingHistory.length > 0 ? speakingHistory[0].feedback.band : null;
   const overall   = overallBand([lBand, rBand, wBand, sBand, vocabBand]);
 
@@ -197,7 +198,7 @@ export default function StatsPage() {
           </div>
           <div className="mt-3 text-right">
             <span className="text-[11px] font-jp text-ink-faint">
-              Vocab 予測: {vocabBand !== null ? vocabBand.toFixed(1) : '—'} ／ W・S はAI採点の直近スコア
+              Vocab 予測: {vocabBand !== null ? vocabBand.toFixed(1) : '—'} ／ W・S はAI採点の直近スコア{writingHistory[0]?.feedback.examiner && '（W は補正後）'}
             </span>
           </div>
         </div>

@@ -1,0 +1,120 @@
+[
+  {
+    "id": "sp-work",
+    "part": 1,
+    "qaPairs": [
+      {
+        "question": "What do you do — are you a student or do you work?",
+        "answer": "I'm a university student. I'm studying economics in Tokyo, and I'm in my third year now, so I've started thinking about what to do after I graduate."
+      },
+      {
+        "question": "Do you enjoy your studies / work? Why?",
+        "answer": "Yes, I do. I enjoy it because we discuss about real problems, like why prices go up, and that makes the classes interesting."
+      },
+      {
+        "question": "What would your ideal job be?",
+        "answer": "I'd like to work for a company that helps small businesses sell their products abroad. My father run a small shop, so I know how difficult it is to find new customers. I also want a job where I can use English, because I've been learning it since I was twelve years."
+      }
+    ],
+    "planted": [
+      { "wrong": "discuss about real problems", "fix": "discuss real problems" },
+      { "wrong": "My father run", "fix": "My father runs" },
+      { "wrong": "since I was twelve years", "fix": "since I was twelve" }
+    ]
+  },
+  {
+    "id": "sp-hobbies",
+    "part": 1,
+    "qaPairs": [
+      {
+        "question": "What do you do in your free time?",
+        "answer": "I usually go running in the evening. There's a river near my flat, and it's really nice to run there when the weather is good."
+      },
+      {
+        "question": "Did you have different hobbies when you were a child?",
+        "answer": "Yes, I was really into drawing when I was a child. I used to drew animals all the time, and my mother still keeps some of my pictures on the wall."
+      },
+      {
+        "question": "Is it important to have hobbies? Why?",
+        "answer": "I think so, because hobbies help you relax. If you only work or study, you'll feel exhausting after a while. My hobby has also helped me make friends. I met one of my best friend at a running event last year."
+      }
+    ],
+    "planted": [
+      { "wrong": "used to drew", "fix": "used to draw" },
+      { "wrong": "feel exhausting", "fix": "feel exhausted" },
+      { "wrong": "one of my best friend", "fix": "one of my best friends" }
+    ]
+  },
+  {
+    "id": "sp-challenge",
+    "part": 2,
+    "qaPairs": [
+      {
+        "question": "Describe a challenge you faced and how you dealt with it.",
+        "answer": "I'd like to talk about my first part-time job, which was at a busy restaurant near my university. I started working there when I was nineteen, and it was the hardest thing I had ever done. On my first day, I made a lot of mistakes. I brought the wrong dishes to a table, and one customer was quite annoyed with me. I went home thinking that I should quit.\n\nBut my manager gave me a good advice. She told me to write down every order, even the simple ones, and to repeat it back to the customer. So I bought a small notebook and carried it everywhere. I also went to the restaurant an hour earlier than usual to memorise the menu. After about a month, I didn't need the notebook anymore, and I could even help the new staff.\n\nI think this experience changed me. Before that, I was afraid of making mistakes, but now I see them as a chance to learn. If I would have quit on the first day, I wouldn't have learned that. I'm still in touch with my manager, and she always says that I was the student which improved the most."
+      }
+    ],
+    "planted": [
+      { "wrong": "gave me a good advice", "fix": "gave me good advice" },
+      { "wrong": "If I would have quit", "fix": "If I had quit" },
+      { "wrong": "the student which improved", "fix": "the student who improved" }
+    ]
+  },
+  {
+    "id": "sp-admire",
+    "part": 2,
+    "qaPairs": [
+      {
+        "question": "Describe a person you admire.",
+        "answer": "The person I admire most is my grandmother. She's eighty-two now, and she lives in a small town by the sea in the north of Japan. When she was young, her family didn't have much money, so she left school at fifteen and started working at a fish market. She got up at three o'clock every morning, and she did that for more than thirty years.\n\nWhat I admire about her is that she never stopped learning. When she retired, she decided to study English, because she wanted to talk to the tourists who visited her town. She listens to a radio programme every day, and she writes new words on small cards. Last summer I visited her with a friend from Canada, and she could spoke to him without my help. I was really surprised by how confident she was.\n\nShe has also taught me to be patient. Whenever I complain about my exams, she tells me to take it one day at a time. I'm not as hard-working than her, but I try to remember her words when I feel tired. I hope I'll have the same energy when I will be her age."
+      }
+    ],
+    "planted": [
+      { "wrong": "could spoke", "fix": "could speak" },
+      { "wrong": "as hard-working than her", "fix": "as hard-working as her" },
+      { "wrong": "when I will be her age", "fix": "when I'm her age" }
+    ]
+  },
+  {
+    "id": "sp-travel",
+    "part": 3,
+    "qaPairs": [
+      {
+        "question": "How has the way people travel changed in recent years?",
+        "answer": "I think it has changed a lot because of the internet. In the past, people went to a travel agency and chose from a few package tours, but now they can plan everything by theirselves on a phone. That means people can visit smaller places that used to be hard to find."
+      },
+      {
+        "question": "What are the negative effects of tourism on local communities?",
+        "answer": "The biggest problem is probably crowding. In Kyoto, for example, the buses are so full that local people can't get on them. Rents can go up as well, and some shops that residents needed have been replaced by souvenir shops. On the other hand, the number of jobs have increased, so I wouldn't say that tourism is only bad."
+      },
+      {
+        "question": "Do you think people will travel more or less in the future?",
+        "answer": "I'd say they'll travel more, because flying is getting cheaper and more countries are becoming wealthy. However, people might choose different ways of travelling. If they worry about the environment, they will take trains instead of planes for short trips. I'm looking forward to see how it changes."
+      }
+    ],
+    "planted": [
+      { "wrong": "by theirselves", "fix": "by themselves" },
+      { "wrong": "the number of jobs have increased", "fix": "the number of jobs has increased" },
+      { "wrong": "looking forward to see", "fix": "looking forward to seeing" }
+    ]
+  },
+  {
+    "id": "sp-education-clean",
+    "part": 3,
+    "qaPairs": [
+      {
+        "question": "What qualities do you think make a good teacher?",
+        "answer": "I think patience is the most important quality, because every student learns at a different speed. A good teacher notices when someone is struggling and finds another way to explain things. It also helps if they really love their subject, because students can feel that enthusiasm."
+      },
+      {
+        "question": "Some people think that education systems focus too much on exams. Do you agree?",
+        "answer": "Yes, to some extent. Exams are useful because they give everyone the same goal and they're fairly easy to compare. But when schools focus on nothing else, students only learn how to pass a test, and they forget most of it a month later. I'd prefer a system where projects and presentations count as well."
+      },
+      {
+        "question": "How might education change in the next 20 years?",
+        "answer": "I expect that more lessons will be personalised. Software can already show which topics a student finds difficult, so teachers could spend less time marking and more time helping individuals. I don't think schools will disappear, though, because children also need to learn how to work with other people."
+      }
+    ],
+    "planted": []
+  }
+]

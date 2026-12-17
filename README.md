@@ -136,6 +136,26 @@ flowchart LR
 今は `messages.create()` で受け取り、**先に `stop_reason` を確認してから**スキーマで読みます。
 拒否・打ち切り・形の不一致は、それぞれ別の 502 になります。
 
+### AI の採点を、人間の採点と比べて測った
+
+AI の点数がどこまで信用できるかを、答えの分かっている答案75本（公式サンプル9本、
+人間2人が採点した英作文60本、間違いを仕込んだ Speaking 6本）で測りました。
+
+- **順位づけは人間の採点者並み**。採点者1人との順位相関は 0.78（人間どうしは 0.72）
+- **点数そのものは低すぎる**。公式サンプルとの差は平均 1.06。7.5〜8.5 の答案にも 5.5〜6 を付ける
+
+測ったことで、Task 1 のグラフの数値を AI に渡していなかったことや、間違いが無い答案にも
+必ず3つ指摘していたことが見つかり、直しました。仕込んだ数値の誤り6か所は、2回とも全部見つけました。
+一方、**点数の低さは、指示文を直しても上位モデルに替えても直りませんでした**。
+
+いちばん良く見えた改良案は、調整に使った9本では差を 1.06 → 0.72 に縮めました。しかし、
+案を決めるまで開かずにおいた公式答案8本では 0.97 → 0.91 で、費用は2倍以上。**採用しませんでした**。
+
+そこで AI を変えるのをやめ、**コードで補正した「推定バンド」を Writing の主な点数にしました**。
+9本から作った補正は、未読の8本で差を 0.97 → 0.56 に縮めています。画面には AI の元の点と、根拠にした
+公式答案の本数も出します。高い点は根拠が少ないので「7.5以上」までしか言いません。
+効かなかった方法と、悪くなった点も含めて [`eval/README.md`](eval/README.md) に残しています。
+
 ### 端末間同期は「上書き」ではなく「マージ」
 
 素直に実装すると、後から同期した端末が勝ってもう片方の学習が消えます。
@@ -227,7 +247,7 @@ TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりまし�
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 語彙 JSON（約0.8MB）の動的 import |
-| テスト | **Vitest 5** — 174件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
+| テスト | **Vitest 5** — 208件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -256,7 +276,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # TS 7 型チェック → eslint → vitest（174件）
+npm run verify              # TS 7 型チェック → eslint → vitest（208件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
@@ -294,6 +314,7 @@ ielts-app/
 │   └── useDarkMode.ts / useCBTMode.ts / useLatest.ts
 ├── lib/
 │   ├── grading.ts              # Claude 採点の集約（Zod スキーマ）
+│   ├── rubric.ts quotes.ts     # 各バンドの基準・総合点の計算 / 引用が答案にあるかの確認
 │   ├── srs.ts                  # schedule(), buildQueue(), predictBand()
 │   ├── checkAnswer.ts          # 答え合わせ（slash 区切り・語境界 prefix）
 │   ├── scoring.ts skillScores.ts writingHistory.ts speakingHistory.ts
@@ -305,6 +326,7 @@ ielts-app/
 │       ├── local.ts            # localStorage ⇄ スナップショット
 │       ├── store.ts            # Neon 読み書き
 │       └── types.ts
+├── eval/                       # 採点の精度を測るスクリプトと結果（README あり）
 ├── data/                       # 語彙2,762語 + Reading/Listening/Writing/Speaking 問題 + 採点サンプル
 ├── scripts/
 │   ├── screenshots.mjs         # README 用スクショ生成（Playwright）

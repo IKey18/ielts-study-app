@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { avgBand, overallBand } from './skillScores';
+import { avgBand, overallBand, writingBand, writingBandText } from './skillScores';
 import type { SkillScore } from '@/types';
 
 function score(band: string): SkillScore {
@@ -23,6 +23,19 @@ describe('avgBand', () => {
   it('rounds to the nearest half band', () => {
     expect(avgBand([score('6.0'), score('6.5')])).toBe(6.5);   // 6.25 → 6.5
     expect(avgBand([score('6.0'), score('6.0'), score('6.5')])).toBe(6.0); // 6.166 → 6.0
+  });
+});
+
+describe('writingBand', () => {
+  it('is the examiner estimate when the grade has one', () => {
+    expect(writingBand({ band: 5, examiner: { band: 6 } })).toBe(6);
+    expect(writingBandText({ band: 5, examiner: { band: 6 } })).toBe('6.0');
+    expect(writingBandText({ band: 6, examiner: { band: 7.5, orMore: true } })).toBe('7.5+');
+  });
+
+  it("is Claude's own band on grades from before the estimate", () => {
+    expect(writingBand({ band: 5.5 })).toBe(5.5);
+    expect(writingBandText({ band: 5.5 })).toBe('5.5');
   });
 });
 

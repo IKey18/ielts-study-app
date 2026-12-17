@@ -236,8 +236,20 @@ export interface SpeakingHistoryEntry {
 }
 
 // ── Writing AI Feedback ───────────────────────────────────────
+/** What an examiner would probably give, worked out from official samples. */
+export interface ExaminerEstimate {
+  band:    number;
+  /** The estimate is this band or higher. */
+  orMore?: boolean;
+  /** The bands examiners gave the `answers` official samples that got the same grade here. */
+  seen?:   { low: number; high: number; answers: number };
+}
+
 export interface WritingFeedback {
+  /** Claude's own band. It reads low, so show `writingBand()` from lib/skillScores instead. */
   band:      number;
+  /** Absent on grades from before this was measured. */
+  examiner?: ExaminerEstimate;
   ta:        number;
   cc:        number;
   lr:        number;

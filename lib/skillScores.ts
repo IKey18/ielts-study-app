@@ -1,4 +1,4 @@
-import type { SkillScore, SkillScoreStore } from '@/types';
+import type { SkillScore, SkillScoreStore, WritingFeedback } from '@/types';
 import { readStorage, writeStorage, KEYS } from '@/lib/storage';
 
 /** Only the most recent attempts feed the band average. */
@@ -21,6 +21,14 @@ export function avgBand(scores: SkillScore[]): number | null {
   const avg = scores.reduce((s, r) => s + parseFloat(r.band), 0) / scores.length;
   return Math.round(avg * 2) / 2;
 }
+
+type WritingBand = Pick<WritingFeedback, 'band' | 'examiner'>;
+
+/** The Writing band to show and average: the examiner estimate, or Claude's own band on older grades. */
+export const writingBand = (f: WritingBand) => f.examiner?.band ?? f.band;
+
+/** The same as text. "7.5+" means 7.5 or higher. */
+export const writingBandText = (f: WritingBand) => writingBand(f).toFixed(1) + (f.examiner?.orMore ? '+' : '');
 
 /** IELTS-style overall: average of available skill bands, rounded to nearest 0.5 */
 export function overallBand(bands: (number | null)[]): number | null {

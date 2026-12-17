@@ -1,0 +1,28 @@
+[
+  {
+    "id": "fig-leisure",
+    "taskId": "t1-2",
+    "answer": "The bar chart compares how many hours a week people in four age groups in the UK devoted to watching television, socialising, exercising and reading in 2015.\n\nOverall, television was the most popular activity in every age group, and the time spent on it rose with age. Exercise and socialising showed the opposite pattern, becoming less common among older people.\n\nThe oldest group watched 28 hours of television a week, nearly twice as much as those aged 16 to 24, who watched 15 hours. The figures for the two middle groups were 18 and 26 hours respectively. Reading also increased with age, from 3 hours in the youngest group to 9 hours among people over 65.\n\nBy contrast, young people were the most sociable. They spent 12 hours a week with others, compared with 6 hours for the oldest group. Exercise followed a similar trend: the youngest group exercised for 8 hours a week, while people aged 65 and over did so for 5 hours. People aged 45 to 64 spent more time socialising than those aged 25 to 44, although the difference was only one hour.",
+    "planted": [
+      { "wrong": "18 and 26 hours respectively", "fix": "22" },
+      { "wrong": "people aged 65 and over did so for 5 hours", "fix": "3" },
+      { "wrong": "People aged 45 to 64 spent more time socialising than those aged 25 to 44", "fix": "less" }
+    ]
+  },
+  {
+    "id": "fig-subjects",
+    "taskId": "t1-5",
+    "answer": "The bar chart shows the proportion of men and women studying six subjects at a university in the UK in 2019.\n\nOverall, men formed the majority in three subjects, namely computing, engineering and business, whereas women outnumbered men in the other three. The gap between the sexes was widest in computing and narrowest in business.\n\nComputing had the most unequal intake, with men making up 80% of its students. Engineering was similar, as 28% of its students were male and 72% were female. Business was far more balanced: 54% of those who chose it were men and 46% were women.\n\nWomen were most strongly represented in education, where they accounted for three quarters of the students. They also made up 62% of those studying arts, while men made up the remaining 38%. In medicine, the difference was smaller, with women accounting for 66% and men for 44%. This means that medicine had a higher proportion of female students than arts did.",
+    "planted": [
+      { "wrong": "28% of its students were male and 72% were female", "fix": "72% of its students were male" },
+      { "wrong": "women accounting for 66%", "fix": "56%" },
+      { "wrong": "medicine had a higher proportion of female students than arts did", "fix": "lower" }
+    ]
+  },
+  {
+    "id": "fig-clean",
+    "taskId": "t1-1",
+    "answer": "The line graph illustrates how the shares of owner-occupied and rented homes in England and Wales changed between 1918 and 2011.\n\nOverall, renting was far more common than owning at the start of the period, but the situation had reversed by the end. Owner-occupation grew for most of the century before falling slightly in the final decade.\n\nIn 1918, 77% of homes were rented and only 23% were owned. The share of owned homes climbed to 32% by 1939, where it remained until 1953. It then rose more quickly, reaching 43% in 1961 and overtaking renting for the first time in 1971, when the figures stood at 51% and 49%.\n\nThis growth continued over the following decades. Owner-occupation reached 58% in 1981 and 68% in 1991, and it peaked at 69% in 2001, when fewer than a third of homes were rented. By 2011, however, the trend had turned. The proportion of owned homes had dropped by five percentage points to 64%, while that of rented homes had recovered to 36%.",
+    "planted": []
+  }
+]
