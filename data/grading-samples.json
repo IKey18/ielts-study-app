@@ -6,45 +6,49 @@
     "prompt": "In many countries, young people are encouraged to work or travel for a year between finishing high school and starting university.\n\nDo the advantages of this outweigh the disadvantages?\n\nGive reasons for your answer and include any relevant examples from your own knowledge or experience.\n\nWrite at least 250 words.",
     "answer": "Nowadays, many young people choose to take a year off before they enter university. While this choice has some drawbacks, I believe that the advantages are greater than the disadvantages.\n\nOn the one hand, there are several problems with taking a gap year. First of all, students may lose their habit of studying. If they do not open a textbook for twelve months, it is difficult for them to come back to academic life, and some of them decide not to go to university at all. In addition, travelling abroad cost a lot of money. Families which have low income cannot support their children for a whole year, so the gap year can makes the difference between rich and poor students bigger.\n\nOn the other hand, I think working or travelling gives young people more important benefits. The main reason is that they can learn about the real society. For example, a student who worked at a restaurant for one year will understand how hard it is to earn money, and he will become more responsible person. This kind of experience cannot be learned from school. Moreover, students can think about their future carefully. Many of my friends chose their major without thinking and they regretted about it later. If they had a time to try different things, they would have chosen a suitable subject and studied with stronger motivation.\n\nIn conclusion, although a gap year may have negative influence on study habits and family budget, I believe that it has more advantages because young people can become mature and find what they really want to do. Therefore, schools should give more informations about this option to students.",
     "feedback": {
-      "band": 7,
-      "ta": 7,
-      "cc": 7,
-      "lr": 6.5,
-      "gra": 6.5,
-      "focus": "主語と動詞の一致や可算・不可算名詞の区別など、基本的な文法の正確さをもう少し高める必要があります。特に時制や単数・複数の一致に注意してください。",
+      "band": 6.5,
+      "strengths": "両方の視点（メリットとデメリット）をバランスよく展開し、具体例（レストランでのアルバイト経験、友人の専攻選択の後悔）を用いて説得力を持たせている点が良いです。",
+      "structure": "導入・賛否両論・結論という明確な構成になっており、各段落の役割もはっきりしています。ただし、反対意見の段落と賛成意見の段落の長さにやや差があり、賛成側により多くの具体例が割かれているため、全体のバランスをもう少し整えるとより説得力が増します。",
       "errors": [
         {
           "original": "travelling abroad cost a lot of money",
           "correction": "travelling abroad costs a lot of money",
-          "explanation": "主語'travelling'は単数扱いなので動詞は'costs'にする必要があります。"
+          "explanation": "主語が3人称単数（travelling abroad）なので動詞にはsが必要です。"
         },
         {
           "original": "the gap year can makes the difference",
           "correction": "the gap year can make the difference",
-          "explanation": "助動詞'can'の後は動詞の原形を使うため、'makes'ではなく'make'が正しいです。"
+          "explanation": "助動詞canの後は動詞の原形を使うため、makesではなくmakeが正しいです。"
         },
         {
-          "original": "more informations",
-          "correction": "more information",
-          "explanation": "'information'は不可算名詞なので複数形にはしません。"
+          "original": "he will become more responsible person",
+          "correction": "he will become a more responsible person",
+          "explanation": "可算名詞単数形の前には冠詞が必要です。"
         }
       ],
       "vocab": [
         {
-          "weak": "a lot of money",
-          "strong": "a substantial amount of money"
+          "weak": "give more informations",
+          "strong": "provide more information"
         },
         {
-          "weak": "more important benefits",
-          "strong": "more significant advantages"
+          "weak": "real society",
+          "strong": "the real world"
         },
         {
-          "weak": "become more responsible person",
-          "strong": "become a more mature and responsible individual"
+          "weak": "negative influence",
+          "strong": "adverse effects"
         }
       ],
-      "structure": "序論で明確な立場を示し、賛否両論をそれぞれ独立した段落で展開しており、全体の構成は分かりやすいです。ただし、結論部分で新しい提案(学校の情報提供)を急に加えるのではなく、既出の論点を簡潔にまとめる方が論理的一貫性が高まります。",
-      "strengths": "具体例(レストランでのアルバイト経験、友人の専攻選択の後悔)を用いて説得力を持たせている点と、仮定法を正しく使って意見を補強している点が優れています。"
+      "ta": 7,
+      "cc": 7,
+      "lr": 6,
+      "gra": 6,
+      "focus": "文法面での主語と動詞の一致、冠詞の使用などの細かいミスを減らすことが次のレベルへの鍵です。内容的には十分に発展していますが、より多様で複雑な文構造を正確に使うことで、全体の完成度が高まります。",
+      "examiner": {
+        "band": 7.5,
+        "orMore": true
+      }
     }
   },
   "speaking": {
@@ -59,43 +63,35 @@
     ],
     "answer": "I'd like to talk about a trip I went to Kanazawa, um, about two years ago. I went there with my two friends from high school. We took the shinkansen from Tokyo and it took about two and a half hours, so it was very convenient.\n\nWe stayed there for two nights. On the first day we visited Kenrokuen, which is a very famous garden, and it was snowing, so the view was, how can I say, really beautiful. I took many many pictures. And on the second day we went to the fish market and I ate a seafood bowl. It was a little bit expensive, but it was the most delicious seafood I have ever eaten in my life.\n\nThe reason why it was memorable is, um, we got lost in the night. We wanted to go back to our hotel but the last bus was already gone, and my phone's battery was died. So we walked for one hour in the snow. At that time I was really tired and cold, but we were talking and laughing all the way, and now it is the thing I remember the most. Actually, my friends are very busy now because they started to work, so we can't meet often. So I think that trip was special for me.",
     "feedback": {
-      "band": 6.5,
-      "fc": 7,
-      "lr": 6.5,
-      "gra": 6,
-      "focus": "文法面で動詞の時制の一致(過去形)や語形変化のミスが目立つので、話す前に主語と時制を意識して文を組み立てる練習をすると、より正確さが上がります。",
+      "band": 6,
+      "strengths": "具体的なエピソード(金沢旅行、道に迷った体験)を時系列で詳しく描写できており、感情(楽しかった、疲れた)も自然に表現されている。接続表現(so, but, and)を使って話を展開できている点も良い。",
       "errors": [
         {
           "original": "my phone's battery was died",
           "correction": "my phone's battery had died",
-          "explanation": "'died'は動詞の過去形なのでbe動詞と一緒には使えません。過去完了形を使うとより自然です。"
+          "explanation": "'died'は自動詞なので受動態にはしません。過去完了を使うと、最後のバスが行ってしまった後に起きた出来事として時系列が明確になります。"
         },
         {
-          "original": "we got lost in the night",
-          "correction": "we got lost at night",
-          "explanation": "時間帯を表す場合は前置詞'at'を使うのが自然です。'in the night'はやや不自然に聞こえます。"
+          "original": "I went to Kanazawa",
+          "correction": "I took to Kanazawa",
+          "explanation": "'trip'の後なので、'a trip (that) I took to Kanazawa'が自然です。'went'は動詞の繰り返しになり不自然です。"
         },
         {
-          "original": "I went to Kanazawa, um, about two years ago",
-          "correction": "I took to Kanazawa about two years ago",
-          "explanation": "'go'と'take a trip'の使い方が混同されています。'a trip I took'とするのが自然です。"
+          "original": "now it is the thing I remember the most",
+          "correction": "now it's the thing I remember most",
+          "explanation": "'remember the most'ではなく、副詞として'most'を使うのが自然です。"
         }
       ],
       "vocab": [
         {
-          "weak": "very beautiful",
-          "strong": "breathtaking"
-        },
-        {
-          "weak": "very delicious",
-          "strong": "exquisite"
-        },
-        {
-          "weak": "very tired",
-          "strong": "exhausted"
+          "weak": "very famous",
+          "strong": "renowned"
         }
       ],
-      "strengths": "ストーリーの流れが時系列に沿って分かりやすく語られており、感情や個人的な意味合いも自然に伝えられている点が良いです。"
+      "fc": 6.5,
+      "lr": 6,
+      "gra": 6,
+      "focus": "全体的に話は伝わるが、時制の一貫性(特に過去完了の使用)と、単純な'very + 形容詞'の繰り返しを減らし、より多様な語彙や複文構造を使うことで、より高いスコアを狙えます。"
     }
   }
 }

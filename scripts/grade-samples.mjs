@@ -1,24 +1,25 @@
 /**
  * Grade the two showcase answers once and save what Claude returned.
  *
- *   npm run dev                      # in one terminal, no AUTH_SECRET set
- *   node scripts/grade-samples.mjs   # two paid API calls
+ *   node --env-file=.env.local scripts/grade-samples.mjs   # two paid API calls
  *
  * AI grading is limited to the owner, so a visitor to the live site can never
  * see it run. `/samples` shows them this saved output instead: the page reads a
  * file, so opening it costs nothing and cannot reach the API.
  *
- * The output is written exactly as the route returned it. Do not hand-edit it;
- * the page tells visitors it is unedited. Re-running spends credit and replaces
- * the published sample, so it needs `--force` once the file exists.
+ * It calls the functions the API routes call, so this is what the app returns.
+ * Do not hand-edit the output; the page tells visitors it is unedited.
+ * Re-running spends credit and replaces the published sample, so it needs
+ * `--force` once the file exists. Check the new grade and rewrite the notes on
+ * `/samples` by hand afterwards: they describe one particular result.
  */
 import { existsSync } from 'node:fs';
-import { readFile, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { TASK2_LIST } from '../data/writing.ts';
 import { SPEAKING_DATA } from '../data/speaking.ts';
+import { GRADING_MODEL, gradeSpeaking, gradeWriting } from '../lib/grading.ts';
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
-const OUT  = 'data/grading-samples.json';
+const OUT = 'data/grading-samples.json';
 
 if (existsSync(OUT) && !process.argv.includes('--force')) {
   console.error(`${OUT} already exists. Pass --force to spend API credit and replace it.`);
@@ -43,32 +44,18 @@ We stayed there for two nights. On the first day we visited Kenrokuen, which is 
 
 The reason why it was memorable is, um, we got lost in the night. We wanted to go back to our hotel but the last bus was already gone, and my phone's battery was died. So we walked for one hour in the snow. At that time I was really tired and cold, but we were talking and laughing all the way, and now it is the thing I remember the most. Actually, my friends are very busy now because they started to work, so we can't meet often. So I think that trip was special for me.`;
 
-async function grade(path, body) {
-  const started = Date.now();
-  const res = await fetch(BASE + path, {
-    method:  'POST',
-    headers: { 'Content-Type': 'application/json', Origin: BASE },
-    body:    JSON.stringify(body),
-  });
-  const json = await res.json();
-  if (!res.ok) throw new Error(`${path} answered ${res.status}: ${JSON.stringify(json)}`);
-  console.log(`  ✓ ${path} — band ${json.band} (${((Date.now() - started) / 1000).toFixed(1)}s)`);
-  return json;
-}
-
 const task = TASK2_LIST.find(t => t.id === 't2-2');
 const card = SPEAKING_DATA.part2.find(c => c.topicEn === 'A Memorable Trip');
-const model = (await readFile('lib/grading.ts', 'utf8')).match(/GRADING_MODEL = '([^']+)'/)[1];
 
 const [writing, speaking] = await Promise.all([
-  grade('/api/writing/grade', { essay: ESSAY, taskType: 'task2', prompt: task.prompt }),
-  grade('/api/speaking/grade', { part: 2, qaPairs: [{ question: card.title, answer: TALK }] }),
+  gradeWriting({ essay: ESSAY, taskType: 'task2', prompt: task.prompt }),
+  gradeSpeaking({ part: 2, qaPairs: [{ question: card.title, answer: TALK }] }),
 ]);
 
 await writeFile(OUT, JSON.stringify({
-  model,
+  model: GRADING_MODEL,
   gradedOn: new Date().toLocaleDateString('sv-SE'),
   writing:  { taskId: task.id, prompt: task.prompt, answer: ESSAY, feedback: writing },
   speaking: { part: 2, topic: card.topicEn, question: card.title, points: card.points, answer: TALK, feedback: speaking },
 }, null, 2) + '\n');
-console.log(`  ✓ ${OUT}`);
+console.log(`  ✓ ${OUT} — Writing ${writing.band}, Speaking ${speaking.band}`);

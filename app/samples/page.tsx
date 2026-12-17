@@ -22,13 +22,13 @@ export default function SamplesPage() {
 
         <dl className="bg-surface border border-border rounded-2xl p-4 mb-5 space-y-2 text-[12px] font-jp">
           <Fact label="解答">このページのために用意した例文です。日本人学習者によくある誤りをわざと入れています。</Fact>
-          <Fact label="採点結果">Claude の出力を手直しせずに載せています。</Fact>
+          <Fact label="採点結果">1回だけ採点した Claude の出力を、手直しせずに載せています。Writing の推定バンドは、AI の点からアプリが計算したものです。</Fact>
           <Fact label="モデル"><span className="font-mono">{model}</span>（{gradedOn.replaceAll('-', '/')} に採点）</Fact>
         </dl>
 
         <nav className="flex gap-2 mb-10">
-          <JumpLink href="#writing" band={writingBandText(writing.feedback)}>Writing</JumpLink>
-          <JumpLink href="#speaking" band={speaking.feedback.band.toFixed(1)}>Speaking</JumpLink>
+          <JumpLink href="#writing" band={`推定 ${writingBandText(writing.feedback)}`}>Writing</JumpLink>
+          <JumpLink href="#speaking" band={`Band ${speaking.feedback.band.toFixed(1)}`}>Speaking</JumpLink>
         </nav>
 
         <section id="writing" className="scroll-mt-6 mb-14">
@@ -37,6 +37,17 @@ export default function SamplesPage() {
           <TextCard label="解答例">{writing.answer}</TextCard>
           <ResultHeading />
           <WritingFeedbackPanel feedback={writing.feedback} />
+          <DeveloperNotes>
+            <li>
+              推定バンドの「7.5以上」は高すぎるおそれがあります。この解答は、バンド6前後の人がしやすい誤りを入れて書いたものです。AI の点の 6.5 は、補正に使った公式の答案17本のどれにも付かなかった点なので、この推定を裏づける答案がありません。
+            </li>
+            <li>
+              指摘は最大3つなので、ほかの誤りは出ていません。たとえば <En>regretted about it</En> は <En>regretted it</En>、<En>had a time</En> は <En>had time</En> が正しい形です。
+            </li>
+            <li>
+              <En>informations</En> は文法の誤りですが、「要修正」ではなく語彙の提案に入っています。
+            </li>
+          </DeveloperNotes>
         </section>
 
         <section id="speaking" className="scroll-mt-6">
@@ -48,19 +59,17 @@ export default function SamplesPage() {
           <ResultHeading />
           <SpeakingFeedbackPanel feedback={speaking.feedback} />
 
-          {/* Our own commentary, kept visibly apart from what Claude wrote. */}
-          <aside className="mt-4 border border-dashed border-border-strong rounded-2xl p-4">
-            <p className="text-[12px] font-jp font-semibold text-ink mb-2">この採点で正しくなかった点（開発者の注記）</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-[12px] font-jp text-ink-soft leading-relaxed">
-              <li>
-                3つ目の修正文は英語として誤りです。正しくは
-                <span className="font-en"> a trip I took to Kanazawa </span>で、解説文のほうが合っています。
-              </li>
-              <li>
-                語彙の提案は <span className="font-en">very beautiful</span> などを引用していますが、解答にその表現はありません（実際は <span className="font-en">really beautiful</span> など）。
-              </li>
-            </ul>
-          </aside>
+          <DeveloperNotes>
+            <li>
+              3つ目の指摘は誤りです。<En>the thing I remember the most</En> は正しい英語です。
+            </li>
+            <li>
+              1つ目は、修正文は正しいのに解説が違います。<En>had died</En> は「バスが行った後に切れた」ではなく、「その時にはもう切れていた」という意味です。
+            </li>
+            <li>
+              2つ目の修正文は、前の語から続けて <En>a trip I took to Kanazawa</En> と読むと正しい形です。ただし、直す理由は動詞の繰り返しではなく、<En>take a trip</En> と言うからです。
+            </li>
+          </DeveloperNotes>
         </section>
       </div>
     </div>
@@ -82,9 +91,23 @@ function JumpLink({ href, band, children }: { href: string; band: string; childr
       href={href}
       className="text-[12px] font-ui font-semibold text-ink-soft bg-surface-alt rounded-lg px-4 py-1.5 hover:text-ink transition-colors"
     >
-      {children} <span className="font-mono text-ink">Band {band}</span>
+      {children} <span className="font-mono text-ink">{band}</span>
     </a>
   );
+}
+
+/** Our own commentary on this one result, kept visibly apart from what Claude wrote. */
+function DeveloperNotes({ children }: { children: React.ReactNode }) {
+  return (
+    <aside className="mt-4 border border-dashed border-border-strong rounded-2xl p-4">
+      <p className="text-[12px] font-jp font-semibold text-ink mb-2">この採点で気をつける点（開発者の注記）</p>
+      <ul className="list-disc pl-5 space-y-1.5 text-[12px] font-jp text-ink-soft leading-relaxed">{children}</ul>
+    </aside>
+  );
+}
+
+function En({ children }: { children: string }) {
+  return <span className="font-en">{children}</span>;
 }
 
 function SampleHeading({ children }: { children: React.ReactNode }) {

@@ -20,6 +20,7 @@ PC とスマホの間で同期されます。
 
 4基準のバンドスコア、最重要課題、誤りの指摘（原文 → 修正 → 日本語解説）、語彙の言い換え提案、構成講評まで返します。
 下の画像は、サンプル用の答案を実際に採点した結果です（出力は手直ししていません）。
+この答案の推定バンド「7.5+」は、裏づける公式答案がなく、高すぎるおそれがあります。採点の誤りも含めて[採点サンプル](https://ielts-app-chi.vercel.app/samples)に注記しています。
 
 ![AI採点](docs/screenshots/04-writing-feedback.png)
 
@@ -279,7 +280,7 @@ npm run dev                        # → http://localhost:3000
 npm run verify              # TS 7 型チェック → eslint → vitest（247件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
-node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
+node --env-file=.env.local scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）
 ```
 
 ---
