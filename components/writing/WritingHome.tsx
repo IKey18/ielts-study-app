@@ -16,6 +16,7 @@ interface Props {
 const TYPE_LABEL: Record<string, string> = {
   'Line Graph': '折れ線グラフ',
   'Bar Chart':  '棒グラフ',
+  'Pie Chart':  '円グラフ',
   'Table':      'テーブル',
 };
 

@@ -25,7 +25,7 @@ export const TASK1_LIST: WritingTask1[] = [
 
 Overall, there was a dramatic shift from rented to owned housing over the period, although owned accommodation saw a slight decline towards the end.
 
-In 1918, the vast majority of households — 77% — were in rented accommodation, while only 23% were owner-occupied. This situation changed significantly over subsequent decades. The proportion of owned housing rose steadily, crossing the 50% mark around 1971, when it stood at 51% compared to 49% for rented accommodation. This was the first time that owned housing became the dominant tenure type.
+In 1918, the vast majority of households — 77% — were in rented accommodation, while only 23% were owner-occupied. This situation changed significantly over subsequent decades. Owned housing reached 32% by 1939 and was unchanged in 1953, but it then rose steadily, crossing the 50% mark around 1971, when it stood at 51% compared to 49% for rented accommodation. This was the first time that owned housing became the dominant tenure type.
 
 The growth in home ownership continued through the 1980s and 1990s, reaching a peak of 69% in 2001. Meanwhile, rented accommodation fell correspondingly to a low of 31%. However, by 2011, this trend had reversed slightly, with owned accommodation dropping to 64% and rented housing recovering to 36%.
 
@@ -64,7 +64,7 @@ In summary, while home ownership rose substantially over most of the 20th centur
 
 Overall, watching television was the most popular leisure activity across all age groups, and the time spent on it increased with age. By contrast, socialising and exercise both declined as people got older.
 
-Among the youngest group (16–24 year olds), watching TV accounted for 15 hours per week, which was the lowest figure for that activity. This group spent the most time socialising, at 12 hours, and the second-highest time exercising, at 8 hours. Reading was the least favoured activity, at only 3 hours.
+Among the youngest group (16–24 year olds), watching TV accounted for 15 hours per week, which was the lowest figure for that activity. This group spent more time than any other on both socialising, at 12 hours, and exercise, at 8 hours. Reading was the least favoured activity, at only 3 hours.
 
 The pattern shifted considerably in older groups. For those aged 65 and over, television viewing dominated at 28 hours weekly — nearly double the figure for 16–24 year olds. Socialising dropped sharply to just 6 hours, while reading rose to its highest level of 9 hours across all groups. Exercise fell to a low of 3 hours for this oldest cohort.
 
@@ -107,7 +107,7 @@ The 25–44 and 45–64 groups showed a gradual transition between these extreme
     },
     modelAnswer: `The table presents data on per capita annual coffee consumption in ten countries in 2020, along with the most popular type of coffee in each.
 
-Overall, Nordic countries dominated in terms of consumption, while the UK and Japan recorded notably low figures. Filter coffee was the preferred type in the majority of countries.
+Overall, Nordic countries dominated in terms of consumption, while the UK and Japan recorded notably low figures. Filter coffee was the preferred type in half of the countries.
 
 Finland had by far the highest consumption at 12.0 kg per person annually, followed by Norway at 9.9 kg and Iceland at 9.0 kg. Denmark, the Netherlands, and Sweden also featured among the top six, all consuming between 8.2 and 8.7 kg per person. Filter coffee was the dominant type in all these countries except Iceland, where espresso was preferred.
 
@@ -134,20 +134,20 @@ These figures suggest a strong correlation between Nordic culture and high coffe
     label: 'Task 1 — D',
     topic: 'Pie Chart',
     prompt: 'The pie charts below show the proportion of electricity generated from different sources in a European country in 1990 and 2020.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
-    chartDesc: 'Pie chart: electricity generation by source, 2020',
+    chartDesc: 'Pie charts: electricity generation by source, 1990 and 2020',
     chartData: {
-      headers: ['Source', 'Percentage 2020'],
+      headers: ['Source', '1990 (%)', '2020 (%)'],
       rows: [
-        ['Natural Gas', '32'],
-        ['Renewables',  '28'],
-        ['Nuclear',     '22'],
-        ['Coal',        '10'],
-        ['Oil',          '8'],
+        ['Coal',        '40', '10'],
+        ['Natural Gas', '25', '32'],
+        ['Nuclear',     '20', '22'],
+        ['Oil',         '10', '8'],
+        ['Renewables',  '5',  '28'],
       ],
     },
     modelAnswer: `The pie charts illustrate how electricity was generated in a European country in 1990 and 2020, revealing a substantial shift away from fossil fuels and towards cleaner energy sources over the thirty-year period.
 
-In 1990, coal was the dominant source of electricity, accounting for roughly 40% of total generation, while natural gas and nuclear power contributed approximately 25% and 20% respectively. Renewables played a negligible role at just 5%, with oil making up the remainder.
+In 1990, coal was the dominant source of electricity, accounting for 40% of total generation, while natural gas and nuclear power contributed 25% and 20% respectively. Renewables played only a minor role at just 5%, with oil making up the remaining 10%.
 
 By 2020, the energy mix had changed considerably. Natural gas had become the leading source at 32%, followed by renewables at 28% — an increase of over twenty percentage points compared to 1990. Nuclear power maintained a significant share at 22%. In contrast, coal's contribution fell sharply to just 10%, and oil declined to 8%.
 
@@ -156,7 +156,7 @@ Overall, the most notable trend is the dramatic growth of renewable energy and t
     keyVocab: [
       ['proportion', '割合、比率'],
       ['dominant', '最も多い、支配的な'],
-      ['negligible', 'ごくわずかな、無視できる'],
+      ['a minor role', '小さな役割、わずかな比重'],
       ['contribution', '貢献、寄与（量）'],
       ['lower-carbon', '低炭素の'],
     ],
@@ -171,8 +171,8 @@ Overall, the most notable trend is the dramatic growth of renewable energy and t
     id: 't1-5',
     label: 'Task 1 — E',
     topic: 'Bar Chart',
-    prompt: 'The chart below shows the percentage of male and female students who chose different subjects at a UK university in 2019.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
-    chartDesc: 'Bar chart: subject choices by gender (%) at a UK university, 2019',
+    prompt: 'The chart below shows the proportion of male and female students in six subjects at a UK university in 2019.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
+    chartDesc: 'Bar chart: male and female students in each subject (%) at a UK university, 2019',
     chartData: {
       headers: ['Subject', 'Male (%)', 'Female (%)'],
       rows: [
@@ -188,11 +188,11 @@ Overall, the most notable trend is the dramatic growth of renewable energy and t
 
 Overall, significant gender imbalances existed in several subjects, with male students dominating technical fields and female students predominating in arts and education-related disciplines.
 
-Computing had the highest proportion of male students at 80%, closely followed by Engineering at 72%. In contrast, female students accounted for 75% of Education enrolments and 62% of Arts students, making these the most female-dominated subjects. Business was relatively balanced, with 54% male and 46% female students.
+Computing had the highest proportion of male students at 80%, closely followed by Engineering at 72%. In contrast, female students accounted for 75% of Education enrolments and 62% of Arts students, making these the most female-dominated subjects. Business had the most even split, with 54% male and 46% female students, a gap of only 8 percentage points.
 
 Medicine was the only STEM subject where women outnumbered men, with 56% female students compared to 44% male. This contrasts sharply with Engineering and Computing, where female representation was particularly low at 28% and 20% respectively.
 
-In summary, while gender parity was approaching in Business and Medicine, a pronounced gender divide persisted in Computing, Engineering, and Education.`,
+In summary, while Business and Medicine were fairly close to gender parity, there was a pronounced gender divide in Computing, Engineering, and Education.`,
     modelBand: '7.5',
     keyVocab: [
       ['gender breakdown', '性別の内訳'],
@@ -211,9 +211,9 @@ In summary, while gender parity was approaching in Business and Medicine, a pron
   {
     id: 't1-6',
     label: 'Task 1 — F',
-    topic: 'Line Graph',
-    prompt: 'The graph below shows the average daily screen time for teenagers and adults in four countries in 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
-    chartDesc: 'Line graph: average daily screen time (hours) by age group across countries',
+    topic: 'Bar Chart',
+    prompt: 'The chart below shows the average daily screen time for teenagers and adults in six countries in 2022.\n\nSummarise the information by selecting and reporting the main features, and make comparisons where relevant.\n\nWrite at least 150 words.',
+    chartDesc: 'Bar chart: average daily screen time (hours) by age group across countries',
     chartData: {
       headers: ['Country', 'Teenagers (hrs)', 'Adults (hrs)'],
       rows: [
@@ -225,7 +225,7 @@ In summary, while gender parity was approaching in Business and Medicine, a pron
         ['Australia', '7.8', '5.0'],
       ],
     },
-    modelAnswer: `The line graph illustrates the average number of hours teenagers and adults spent on screens each day across six countries in 2022.
+    modelAnswer: `The bar chart illustrates the average number of hours teenagers and adults spent on screens each day across six countries in 2022.
 
 Overall, teenagers consistently recorded higher screen time than adults in every country surveyed. Brazil had the highest figures for both groups, while Japan had the lowest.
 

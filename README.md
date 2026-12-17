@@ -247,7 +247,7 @@ TS 6 だと約31秒かかる全体チェックが **約1.6秒**になりまし�
 | DB | **Neon (Postgres)** — 同期スナップショット 1ユーザー1行 |
 | 音声 | **Web Speech API**（合成・認識）+ **MediaRecorder** — いずれも追加コスト0円 |
 | 永続化 | localStorage（`useSyncExternalStore` ベース）+ 語彙 JSON（約0.8MB）の動的 import |
-| テスト | **Vitest 5** — 208件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
+| テスト | **Vitest 5** — 247件。**GitHub Actions** で型・lint・テスト・ビルドを毎 push 検査 |
 | Hosting | **Vercel**（Hobby） |
 
 ---
@@ -276,7 +276,7 @@ npm run dev                        # → http://localhost:3000
 ### 開発コマンド
 
 ```bash
-npm run verify              # TS 7 型チェック → eslint → vitest（208件）
+npm run verify              # TS 7 型チェック → eslint → vitest（247件）
 npm run test:coverage
 node scripts/screenshots.mjs   # README のスクショを再生成（dev サーバー起動中に）
 node scripts/grade-samples.mjs --force   # 採点サンプルを作り直す（API 2回分の料金がかかる）

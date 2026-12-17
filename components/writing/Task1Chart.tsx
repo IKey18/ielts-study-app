@@ -9,9 +9,10 @@ const PW = W - ML - MR;
 const PH = H - MT - MB;
 const PAL = ['#006DAE', '#3F6B4E', '#C8A878', '#9A3A2E', '#6B8EC9', '#A67C52'];
 
-function yTicks(max: number, n = 5) {
-  const step = Math.ceil(max / n / 10) * 10 || Math.ceil(max / n);
-  return Array.from({ length: n + 1 }, (_, i) => i * step);
+/** Round steps that leave at most six gaps below `max`, whether it is 10 hours or 90%. */
+function yTicks(max: number) {
+  const step = [1, 2, 5, 10, 20, 50].find(s => max / s <= 6) ?? 100;
+  return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
 }
 function sy(v: number, max: number) { return MT + PH - (v / max) * PH; }
 
@@ -101,34 +102,48 @@ function BarChart({ headers, rows }: { headers: string[]; rows: string[][] }) {
   );
 }
 
-function PieChart({ rows }: { rows: string[][] }) {
-  const cx = W / 2, cy = H / 2 - 8, r = Math.min(PW, PH) / 2 + 10;
-  const values = rows.map(row => Number(row[1]) || 0);
-  const total  = values.reduce((s, v) => s + v, 0) || 1;
+/** One pie for each column of figures, sharing a legend. */
+function PieChart({ headers, rows }: { headers: string[]; rows: string[][] }) {
+  const pies = headers.slice(1);
+  const r  = 62;
+  const cy = 98;
 
-  // Cumulative start angle per slice, derived rather than accumulated in place,
-  // so the map callback stays pure.
-  const starts = values.reduce<number[]>(
-    (acc, v) => [...acc, acc[acc.length - 1] + (v / total) * Math.PI * 2],
-    [-Math.PI / 2],
-  );
-
-  const slices = rows.map((row, i) => {
-    const pct = values[i] / total;
-    const a0 = starts[i], a1 = starts[i + 1];
-    const mid = (a0 + a1) / 2;
-    const x1 = cx + r * Math.cos(a0), y1 = cy + r * Math.sin(a0);
-    const x2 = cx + r * Math.cos(a1), y2 = cy + r * Math.sin(a1);
-    const lx = cx + (r + 22) * Math.cos(mid), ly = cy + (r + 22) * Math.sin(mid);
-    return { d: `M${cx} ${cy} L${x1} ${y1} A${r} ${r} 0 ${pct > .5 ? 1 : 0} 1 ${x2} ${y2}Z`, label: row[0], pct, lx, ly, color: PAL[i % PAL.length] };
-  });
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" style={{ maxHeight: 220 }}>
-      {slices.map((s, i) => (
-        <g key={i}>
-          <path d={s.d} fill={s.color} stroke="white" strokeWidth="1.5" />
-          <text x={s.lx} y={s.ly - 2} textAnchor="middle" fontSize="9" fill="currentColor" opacity=".8">{s.label}</text>
-          <text x={s.lx} y={s.ly + 10} textAnchor="middle" fontSize="8" fill="currentColor" opacity=".6">{Math.round(s.pct * 100)}%</text>
+      {pies.map((title, pi) => {
+        const cx = (W / pies.length) * (pi + 0.5);
+        const values = rows.map(row => Number(row[pi + 1]) || 0);
+        const total  = values.reduce((s, v) => s + v, 0) || 1;
+
+        // Cumulative start angle per slice, derived rather than accumulated in
+        // place, so the map callback stays pure.
+        const starts = values.reduce<number[]>(
+          (acc, v) => [...acc, acc[acc.length - 1] + (v / total) * Math.PI * 2],
+          [-Math.PI / 2],
+        );
+        return (
+          <g key={title}>
+            <text x={cx} y={12} textAnchor="middle" fontSize="11" fontWeight="600" fill="currentColor" opacity=".8">{title}</text>
+            {rows.map((row, i) => {
+              const a0 = starts[i], a1 = starts[i + 1], mid = (a0 + a1) / 2;
+              const at = (a: number, d: number) => `${cx + d * Math.cos(a)} ${cy + d * Math.sin(a)}`;
+              const large = values[i] / total > .5 ? 1 : 0;
+              return (
+                <g key={row[0]}>
+                  <path d={`M${cx} ${cy} L${at(a0, r)} A${r} ${r} 0 ${large} 1 ${at(a1, r)}Z`} fill={PAL[i % PAL.length]} stroke="white" strokeWidth="1.5" />
+                  <text x={cx + (r + 13) * Math.cos(mid)} y={cy + (r + 11) * Math.sin(mid) + 3} textAnchor="middle" fontSize="9" fill="currentColor" opacity=".8">
+                    {values[i]}%
+                  </text>
+                </g>
+              );
+            })}
+          </g>
+        );
+      })}
+      {rows.map((row, i) => (
+        <g key={row[0]} transform={`translate(${16 + i * Math.floor((W - 32) / rows.length)},${H - 10})`}>
+          <rect x="0" y="-7" width="9" height="9" fill={PAL[i % PAL.length]} rx="1" />
+          <text x="13" y="1" fontSize="9" fill="currentColor" opacity=".7">{row[0]}</text>
         </g>
       ))}
     </svg>
@@ -138,7 +153,7 @@ function PieChart({ rows }: { rows: string[][] }) {
 export function Task1Chart({ task }: Props) {
   const t = task.topic.toLowerCase();
   const { headers, rows } = task.chartData;
-  if (t.includes('pie')) return <PieChart rows={rows} />;
+  if (t.includes('pie')) return <PieChart headers={headers} rows={rows} />;
   if (t.includes('line')) return <LineChart headers={headers} rows={rows} />;
   if (t.includes('bar')) return <BarChart headers={headers} rows={rows} />;
   return null;
